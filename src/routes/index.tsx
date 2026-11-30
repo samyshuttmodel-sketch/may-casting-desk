@@ -1,23 +1,61 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "MAY CASTING DESK — Plataforma de castings da May Company" },
+      { name: "description", content: "Cadastro de modelos, castings abertos e privados, seleção e bookings da May Company." },
+      { property: "og:title", content: "MAY CASTING DESK" },
+      { property: "og:description", content: "Cadastro de modelos, castings, seleção e bookings da May Company." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen bg-background">
+      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-6">
+        <span className="font-display text-xl tracking-[0.18em]">MAY</span>
+        <Link to="/auth" className="eyebrow hover:text-foreground">Entrar</Link>
+      </header>
+      <main className="mx-auto max-w-6xl px-5">
+        <section className="grid gap-10 border-t border-foreground pt-10 pb-20 md:grid-cols-12 md:pt-16">
+          <div className="md:col-span-8">
+            <p className="eyebrow mb-6">May Company · Casting Desk</p>
+            <h1 className="text-6xl leading-[0.9] sm:text-8xl">
+              O casting,<br /><em className="text-accent">em ordem.</em>
+            </h1>
+            <p className="mt-8 max-w-lg text-base text-muted-foreground">
+              Cadastro de modelos, aprovação, castings abertos e privados, convites, shortlist e bookings — num só lugar,
+              com seus dados e documentos protegidos.
+            </p>
+            <div className="mt-10 flex flex-wrap gap-3">
+              <Button asChild size="lg"><Link to="/auth" search={{ mode: "signup" }}>Quero me cadastrar como modelo</Link></Button>
+              <Button asChild size="lg" variant="outline"><Link to="/auth">Já tenho conta</Link></Button>
+            </div>
+          </div>
+          <aside className="space-y-6 md:col-span-4 md:border-l md:border-border md:pl-8">
+            {[
+              ["01", "Cadastro", "Envie medidas, materiais e documentos. Seu perfil passa pela aprovação da agência."],
+              ["02", "Oportunidades", "Veja castings compatíveis, inscreva-se e responda convites com sua disponibilidade."],
+              ["03", "Trabalho", "Acompanhe seleção, bookings, horários e pagamentos na sua área."],
+            ].map(([n, t, d]) => (
+              <div key={n}>
+                <p className="eyebrow">{n}</p>
+                <p className="font-display text-2xl">{t}</p>
+                <p className="text-sm text-muted-foreground">{d}</p>
+              </div>
+            ))}
+          </aside>
+        </section>
+      </main>
+      <footer className="mx-auto max-w-6xl border-t border-border px-5 py-6 text-xs text-muted-foreground">
+        © May Company. Documentos pessoais são privados e acessados apenas pela equipe autorizada.
+      </footer>
     </div>
   );
 }

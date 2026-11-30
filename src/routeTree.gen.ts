@@ -10,33 +10,258 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedCalendarioRouteImport } from './routes/_authenticated/calendario'
+import { Route as AuthenticatedMensagensRouteImport } from './routes/_authenticated/mensagens'
+import { Route as AuthenticatedNotificacoesRouteImport } from './routes/_authenticated/notificacoes'
+import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
+import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
+import { Route as AuthenticatedRelatoriosRouteImport } from './routes/_authenticated/relatorios'
+import { Route as AuthenticatedBookingsIndexRouteImport } from './routes/_authenticated/bookings.index'
+import { Route as AuthenticatedBookingsIdRouteImport } from './routes/_authenticated/bookings.$id'
+import { Route as AuthenticatedBookingsNovoRouteImport } from './routes/_authenticated/bookings.novo'
+import { Route as AuthenticatedCastingsIndexRouteImport } from './routes/_authenticated/castings.index'
+import { Route as AuthenticatedCastingsIdRouteImport } from './routes/_authenticated/castings.$id'
+import { Route as AuthenticatedCastingsNovoRouteImport } from './routes/_authenticated/castings.novo'
+import { Route as AuthenticatedModelosIndexRouteImport } from './routes/_authenticated/modelos.index'
+import { Route as AuthenticatedModelosIdRouteImport } from './routes/_authenticated/modelos.$id'
+import { Route as AuthenticatedModelosCompararRouteImport } from './routes/_authenticated/modelos.comparar'
+import { Route as AuthenticatedModelosNovoRouteImport } from './routes/_authenticated/modelos.novo'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedCalendarioRoute = AuthenticatedCalendarioRouteImport.update({
+  id: '/calendario',
+  path: '/calendario',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMensagensRoute = AuthenticatedMensagensRouteImport.update({
+  id: '/mensagens',
+  path: '/mensagens',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedNotificacoesRoute =
+  AuthenticatedNotificacoesRouteImport.update({
+    id: '/notificacoes',
+    path: '/notificacoes',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPainelRoute = AuthenticatedPainelRouteImport.update({
+  id: '/painel',
+  path: '/painel',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPerfilRoute = AuthenticatedPerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRelatoriosRoute = AuthenticatedRelatoriosRouteImport.update({
+  id: '/relatorios',
+  path: '/relatorios',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedBookingsIndexRoute =
+  AuthenticatedBookingsIndexRouteImport.update({
+    id: '/bookings/',
+    path: '/bookings/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedBookingsIdRoute = AuthenticatedBookingsIdRouteImport.update({
+  id: '/bookings/$id',
+  path: '/bookings/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedBookingsNovoRoute =
+  AuthenticatedBookingsNovoRouteImport.update({
+    id: '/bookings/novo',
+    path: '/bookings/novo',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCastingsIndexRoute =
+  AuthenticatedCastingsIndexRouteImport.update({
+    id: '/castings/',
+    path: '/castings/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCastingsIdRoute = AuthenticatedCastingsIdRouteImport.update({
+  id: '/castings/$id',
+  path: '/castings/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCastingsNovoRoute =
+  AuthenticatedCastingsNovoRouteImport.update({
+    id: '/castings/novo',
+    path: '/castings/novo',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedModelosIndexRoute =
+  AuthenticatedModelosIndexRouteImport.update({
+    id: '/modelos/',
+    path: '/modelos/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedModelosIdRoute = AuthenticatedModelosIdRouteImport.update({
+  id: '/modelos/$id',
+  path: '/modelos/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedModelosCompararRoute =
+  AuthenticatedModelosCompararRouteImport.update({
+    id: '/modelos/comparar',
+    path: '/modelos/comparar',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedModelosNovoRoute =
+  AuthenticatedModelosNovoRouteImport.update({
+    id: '/modelos/novo',
+    path: '/modelos/novo',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/calendario': typeof AuthenticatedCalendarioRoute
+  '/mensagens': typeof AuthenticatedMensagensRoute
+  '/notificacoes': typeof AuthenticatedNotificacoesRoute
+  '/painel': typeof AuthenticatedPainelRoute
+  '/perfil': typeof AuthenticatedPerfilRoute
+  '/relatorios': typeof AuthenticatedRelatoriosRoute
+  '/bookings/$id': typeof AuthenticatedBookingsIdRoute
+  '/bookings/novo': typeof AuthenticatedBookingsNovoRoute
+  '/castings/$id': typeof AuthenticatedCastingsIdRoute
+  '/castings/novo': typeof AuthenticatedCastingsNovoRoute
+  '/modelos/$id': typeof AuthenticatedModelosIdRoute
+  '/modelos/comparar': typeof AuthenticatedModelosCompararRoute
+  '/modelos/novo': typeof AuthenticatedModelosNovoRoute
+  '/bookings/': typeof AuthenticatedBookingsIndexRoute
+  '/castings/': typeof AuthenticatedCastingsIndexRoute
+  '/modelos/': typeof AuthenticatedModelosIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/calendario': typeof AuthenticatedCalendarioRoute
+  '/mensagens': typeof AuthenticatedMensagensRoute
+  '/notificacoes': typeof AuthenticatedNotificacoesRoute
+  '/painel': typeof AuthenticatedPainelRoute
+  '/perfil': typeof AuthenticatedPerfilRoute
+  '/relatorios': typeof AuthenticatedRelatoriosRoute
+  '/bookings/$id': typeof AuthenticatedBookingsIdRoute
+  '/bookings/novo': typeof AuthenticatedBookingsNovoRoute
+  '/castings/$id': typeof AuthenticatedCastingsIdRoute
+  '/castings/novo': typeof AuthenticatedCastingsNovoRoute
+  '/modelos/$id': typeof AuthenticatedModelosIdRoute
+  '/modelos/comparar': typeof AuthenticatedModelosCompararRoute
+  '/modelos/novo': typeof AuthenticatedModelosNovoRoute
+  '/bookings': typeof AuthenticatedBookingsIndexRoute
+  '/castings': typeof AuthenticatedCastingsIndexRoute
+  '/modelos': typeof AuthenticatedModelosIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/_authenticated/calendario': typeof AuthenticatedCalendarioRoute
+  '/_authenticated/mensagens': typeof AuthenticatedMensagensRoute
+  '/_authenticated/notificacoes': typeof AuthenticatedNotificacoesRoute
+  '/_authenticated/painel': typeof AuthenticatedPainelRoute
+  '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
+  '/_authenticated/relatorios': typeof AuthenticatedRelatoriosRoute
+  '/_authenticated/bookings/$id': typeof AuthenticatedBookingsIdRoute
+  '/_authenticated/bookings/novo': typeof AuthenticatedBookingsNovoRoute
+  '/_authenticated/castings/$id': typeof AuthenticatedCastingsIdRoute
+  '/_authenticated/castings/novo': typeof AuthenticatedCastingsNovoRoute
+  '/_authenticated/modelos/$id': typeof AuthenticatedModelosIdRoute
+  '/_authenticated/modelos/comparar': typeof AuthenticatedModelosCompararRoute
+  '/_authenticated/modelos/novo': typeof AuthenticatedModelosNovoRoute
+  '/_authenticated/bookings/': typeof AuthenticatedBookingsIndexRoute
+  '/_authenticated/castings/': typeof AuthenticatedCastingsIndexRoute
+  '/_authenticated/modelos/': typeof AuthenticatedModelosIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/calendario'
+    | '/mensagens'
+    | '/notificacoes'
+    | '/painel'
+    | '/perfil'
+    | '/relatorios'
+    | '/bookings/$id'
+    | '/bookings/novo'
+    | '/castings/$id'
+    | '/castings/novo'
+    | '/modelos/$id'
+    | '/modelos/comparar'
+    | '/modelos/novo'
+    | '/bookings/'
+    | '/castings/'
+    | '/modelos/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/calendario'
+    | '/mensagens'
+    | '/notificacoes'
+    | '/painel'
+    | '/perfil'
+    | '/relatorios'
+    | '/bookings/$id'
+    | '/bookings/novo'
+    | '/castings/$id'
+    | '/castings/novo'
+    | '/modelos/$id'
+    | '/modelos/comparar'
+    | '/modelos/novo'
+    | '/bookings'
+    | '/castings'
+    | '/modelos'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/_authenticated/calendario'
+    | '/_authenticated/mensagens'
+    | '/_authenticated/notificacoes'
+    | '/_authenticated/painel'
+    | '/_authenticated/perfil'
+    | '/_authenticated/relatorios'
+    | '/_authenticated/bookings/$id'
+    | '/_authenticated/bookings/novo'
+    | '/_authenticated/castings/$id'
+    | '/_authenticated/castings/novo'
+    | '/_authenticated/modelos/$id'
+    | '/_authenticated/modelos/comparar'
+    | '/_authenticated/modelos/novo'
+    | '/_authenticated/bookings/'
+    | '/_authenticated/castings/'
+    | '/_authenticated/modelos/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +273,180 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/calendario': {
+      id: '/_authenticated/calendario'
+      path: '/calendario'
+      fullPath: '/calendario'
+      preLoaderRoute: typeof AuthenticatedCalendarioRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/mensagens': {
+      id: '/_authenticated/mensagens'
+      path: '/mensagens'
+      fullPath: '/mensagens'
+      preLoaderRoute: typeof AuthenticatedMensagensRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/notificacoes': {
+      id: '/_authenticated/notificacoes'
+      path: '/notificacoes'
+      fullPath: '/notificacoes'
+      preLoaderRoute: typeof AuthenticatedNotificacoesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/painel': {
+      id: '/_authenticated/painel'
+      path: '/painel'
+      fullPath: '/painel'
+      preLoaderRoute: typeof AuthenticatedPainelRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/perfil': {
+      id: '/_authenticated/perfil'
+      path: '/perfil'
+      fullPath: '/perfil'
+      preLoaderRoute: typeof AuthenticatedPerfilRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/relatorios': {
+      id: '/_authenticated/relatorios'
+      path: '/relatorios'
+      fullPath: '/relatorios'
+      preLoaderRoute: typeof AuthenticatedRelatoriosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/bookings/': {
+      id: '/_authenticated/bookings/'
+      path: '/bookings'
+      fullPath: '/bookings/'
+      preLoaderRoute: typeof AuthenticatedBookingsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/bookings/$id': {
+      id: '/_authenticated/bookings/$id'
+      path: '/bookings/$id'
+      fullPath: '/bookings/$id'
+      preLoaderRoute: typeof AuthenticatedBookingsIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/bookings/novo': {
+      id: '/_authenticated/bookings/novo'
+      path: '/bookings/novo'
+      fullPath: '/bookings/novo'
+      preLoaderRoute: typeof AuthenticatedBookingsNovoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/castings/': {
+      id: '/_authenticated/castings/'
+      path: '/castings'
+      fullPath: '/castings/'
+      preLoaderRoute: typeof AuthenticatedCastingsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/castings/$id': {
+      id: '/_authenticated/castings/$id'
+      path: '/castings/$id'
+      fullPath: '/castings/$id'
+      preLoaderRoute: typeof AuthenticatedCastingsIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/castings/novo': {
+      id: '/_authenticated/castings/novo'
+      path: '/castings/novo'
+      fullPath: '/castings/novo'
+      preLoaderRoute: typeof AuthenticatedCastingsNovoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/modelos/': {
+      id: '/_authenticated/modelos/'
+      path: '/modelos'
+      fullPath: '/modelos/'
+      preLoaderRoute: typeof AuthenticatedModelosIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/modelos/$id': {
+      id: '/_authenticated/modelos/$id'
+      path: '/modelos/$id'
+      fullPath: '/modelos/$id'
+      preLoaderRoute: typeof AuthenticatedModelosIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/modelos/comparar': {
+      id: '/_authenticated/modelos/comparar'
+      path: '/modelos/comparar'
+      fullPath: '/modelos/comparar'
+      preLoaderRoute: typeof AuthenticatedModelosCompararRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/modelos/novo': {
+      id: '/_authenticated/modelos/novo'
+      path: '/modelos/novo'
+      fullPath: '/modelos/novo'
+      preLoaderRoute: typeof AuthenticatedModelosNovoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedCalendarioRoute: typeof AuthenticatedCalendarioRoute
+  AuthenticatedMensagensRoute: typeof AuthenticatedMensagensRoute
+  AuthenticatedNotificacoesRoute: typeof AuthenticatedNotificacoesRoute
+  AuthenticatedPainelRoute: typeof AuthenticatedPainelRoute
+  AuthenticatedPerfilRoute: typeof AuthenticatedPerfilRoute
+  AuthenticatedRelatoriosRoute: typeof AuthenticatedRelatoriosRoute
+  AuthenticatedBookingsIdRoute: typeof AuthenticatedBookingsIdRoute
+  AuthenticatedBookingsNovoRoute: typeof AuthenticatedBookingsNovoRoute
+  AuthenticatedCastingsIdRoute: typeof AuthenticatedCastingsIdRoute
+  AuthenticatedCastingsNovoRoute: typeof AuthenticatedCastingsNovoRoute
+  AuthenticatedModelosIdRoute: typeof AuthenticatedModelosIdRoute
+  AuthenticatedModelosCompararRoute: typeof AuthenticatedModelosCompararRoute
+  AuthenticatedModelosNovoRoute: typeof AuthenticatedModelosNovoRoute
+  AuthenticatedBookingsIndexRoute: typeof AuthenticatedBookingsIndexRoute
+  AuthenticatedCastingsIndexRoute: typeof AuthenticatedCastingsIndexRoute
+  AuthenticatedModelosIndexRoute: typeof AuthenticatedModelosIndexRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedCalendarioRoute: AuthenticatedCalendarioRoute,
+  AuthenticatedMensagensRoute: AuthenticatedMensagensRoute,
+  AuthenticatedNotificacoesRoute: AuthenticatedNotificacoesRoute,
+  AuthenticatedPainelRoute: AuthenticatedPainelRoute,
+  AuthenticatedPerfilRoute: AuthenticatedPerfilRoute,
+  AuthenticatedRelatoriosRoute: AuthenticatedRelatoriosRoute,
+  AuthenticatedBookingsIdRoute: AuthenticatedBookingsIdRoute,
+  AuthenticatedBookingsNovoRoute: AuthenticatedBookingsNovoRoute,
+  AuthenticatedCastingsIdRoute: AuthenticatedCastingsIdRoute,
+  AuthenticatedCastingsNovoRoute: AuthenticatedCastingsNovoRoute,
+  AuthenticatedModelosIdRoute: AuthenticatedModelosIdRoute,
+  AuthenticatedModelosCompararRoute: AuthenticatedModelosCompararRoute,
+  AuthenticatedModelosNovoRoute: AuthenticatedModelosNovoRoute,
+  AuthenticatedBookingsIndexRoute: AuthenticatedBookingsIndexRoute,
+  AuthenticatedCastingsIndexRoute: AuthenticatedCastingsIndexRoute,
+  AuthenticatedModelosIndexRoute: AuthenticatedModelosIndexRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
