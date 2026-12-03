@@ -61,7 +61,14 @@ function Shell() {
     navigate({ to: "/auth", replace: true });
   }
 
-  function toggleTheme() {\n    const next = !darkMode;\n    setDarkMode(next);\n    document.documentElement.classList.toggle("dark", next);\n    window.localStorage.setItem("may-casting-desk-theme", next ? "dark" : "light");\n  }\n\n  const links = (
+  function toggleTheme() {
+    const next = !darkMode;
+    setDarkMode(next);
+    document.documentElement.classList.toggle("dark", next);
+    window.localStorage.setItem("may-casting-desk-theme", next ? "dark" : "light");
+  }
+
+  const links = (
     <nav className="flex flex-col gap-1">
       {nav.map((n) => (
         <Link key={n.to} to={n.to} onClick={() => setOpen(false)}
