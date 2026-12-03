@@ -15,18 +15,18 @@ export const Route = createFileRoute("/_authenticated/cursos")({
 const programs = [
   {
     id: "kids-teens",
-    title: "Curso — Turma 5 a 17 anos",
+    title: "Modelo Kids & Teens",
     age: "5 a 17 anos",
-    description: "Formação inicial para crianças e adolescentes interessados no universo da moda e da atuação diante das câmeras.",
-    topics: ["Passarela e postura", "Expressão corporal e interpretação", "Poses para fotos, campanhas e editoriais", "Desenvolvimento de presença e confiança"],
+    description: "Formação para crianças e adolescentes com atividades de passarela, expressão e desenvolvimento de repertório para trabalhos de moda e publicidade, respeitando cada faixa etária.",
+    topics: ["Passarela, postura e coordenação", "Interpretação e expressão corporal", "Poses para fotos, campanhas e editoriais", "Desenvolvimento de confiança diante das câmeras"],
     note: "A participação de menores deve seguir os procedimentos de autorização e acompanhamento do responsável.",
   },
   {
     id: "adults",
-    title: "Curso — Adultos",
+    title: "Preparação para o Mercado Internacional",
     age: "18 anos ou mais",
-    description: "Preparação para adultos que desejam desenvolver técnica e segurança para trabalhos de moda, publicidade e audiovisual.",
-    topics: ["Técnica de passarela e postura", "Interpretação e expressão diante da câmera", "Poses para campanhas e editoriais", "Apresentação profissional e preparação para castings"],
+    description: "Preparação técnica para modelos que desejam apresentar seu material a mercados internacionais e participar de processos seletivos fora do Brasil.",
+    topics: ["Técnica de passarela e postura profissional", "Interpretação e expressão diante da câmera", "Poses para campanhas, editoriais e fotografia comercial", "Preparação de apresentação e comportamento em castings"],
     note: "Conteúdo direcionado à preparação para oportunidades profissionais e castings.",
   },
 ];
@@ -43,7 +43,7 @@ function Courses() {
   return (
     <>
       <PageHeader eyebrow="Formação May Company" title="Cursos" description="Organize as modalidades de formação da agência e consulte o público e os conteúdos de cada turma." />
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted-foreground">Link público para receber inscrições pelo site.</p><Button asChild><Link to="/inscricao-cursos" target="_blank">Abrir formulário de inscrição <ExternalLink className="ml-2 size-4" /></Link></Button></div>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted-foreground">Link público para receber inscrições pelo site.</p><Button asChild><Link to="/inscricao-cursos" target="_blank">Ver cursos e formulários de inscrição <ExternalLink className="ml-2 size-4" /></Link></Button></div>
       <div className="mb-6 grid gap-3 sm:grid-cols-2">
         <div className="border border-border bg-card p-4">
           <div className="mb-2 flex items-center gap-2 text-muted-foreground"><Users className="size-4" /><span className="eyebrow">Público infantojuvenil</span></div>
@@ -73,7 +73,7 @@ function Courses() {
           </article>
         ))}
       </div>
-      <section className="mt-10"><div className="mb-4 flex items-center justify-between"><h2 className="font-display text-3xl">Inscrições recebidas</h2><span className="eyebrow">{enrollments.length} inscrições</span></div>{enrollments.length === 0 ? <p className="border border-border p-5 text-sm text-muted-foreground">Nenhuma inscrição recebida até o momento.</p> : <div className="space-y-3">{enrollments.map((entry) => <article key={entry.id} className="grid gap-3 border border-border p-4 sm:grid-cols-[1fr_auto] sm:items-center"><div><p className="font-medium">{entry.full_name}</p><p className="text-sm text-muted-foreground">{entry.course_track === "kids_teens" ? "Turma 5 a 17 anos" : "Curso Adultos"} · {new Date(entry.birth_date + "T12:00:00").toLocaleDateString("pt-BR")}</p><p className="text-xs text-muted-foreground">{entry.email} · {entry.phone}</p>{entry.guardian_name && <p className="text-xs text-muted-foreground">Responsável: {entry.guardian_name} · {entry.guardian_phone}</p>}</div><div className="flex flex-wrap items-center gap-2"><select aria-label={"Situação de " + entry.full_name} className="border border-border bg-background px-3 py-2 text-sm" value={entry.status} onChange={(e) => void changeStatus(entry.id, e.target.value)}><option value="pendente">Pendente</option><option value="contatado">Contatado</option><option value="matriculado">Matriculado</option><option value="lista_espera">Lista de espera</option><option value="recusado">Recusado</option></select></div></article>)}</div>}</section>
+      <section className="mt-10"><div className="mb-4 flex items-center justify-between"><h2 className="font-display text-3xl">Inscrições recebidas</h2><span className="eyebrow">{enrollments.length} inscrições</span></div>{enrollments.length === 0 ? <p className="border border-border p-5 text-sm text-muted-foreground">Nenhuma inscrição recebida até o momento.</p> : <div className="space-y-3">{enrollments.map((entry) => <article key={entry.id} className="grid gap-3 border border-border p-4 sm:grid-cols-[1fr_auto] sm:items-center"><div><p className="font-medium">{entry.full_name}</p><p className="text-sm text-muted-foreground">{entry.course_track === "kids_teens" ? "Modelo Kids & Teens" : "Preparação para o Mercado Internacional"} · {new Date(entry.birth_date + "T12:00:00").toLocaleDateString("pt-BR")}</p><p className="text-xs text-muted-foreground">{entry.email} · {entry.phone}</p>{entry.guardian_name && <p className="text-xs text-muted-foreground">Responsável: {entry.guardian_name} · {entry.guardian_phone}</p>}</div><div className="flex flex-wrap items-center gap-2"><select aria-label={"Situação de " + entry.full_name} className="border border-border bg-background px-3 py-2 text-sm" value={entry.status} onChange={(e) => void changeStatus(entry.id, e.target.value)}><option value="pendente">Pendente</option><option value="contatado">Contatado</option><option value="matriculado">Matriculado</option><option value="lista_espera">Lista de espera</option><option value="recusado">Recusado</option></select></div></article>)}</div>}</section>
     </>
   );
 }
