@@ -15,17 +15,35 @@ create table public.course_enrollments (
   staff_notes text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint course_age_track_check check (
-    (course_track = 'kids_teens' and birth_date > (current_date - interval '18 years')::date
-      and birth_date <= (current_date - interval '5 years')::date
-      and guardian_name is not null and char_length(trim(guardian_name)) >= 3
-      and guardian_phone is not null and char_length(trim(guardian_phone)) >= 8
-      and guardian_consent = true)
-    or
-    (course_track = 'adults' and birth_date <= (current_date - interval '18 years')::date)
-  ),
   constraint course_data_consent_check check (data_consent = true)
 );
+
+create or replace function public.validate_course_enrollment()
+returns trigger language plpgsql set search_path = public as $
+declare age_years integer;
+begin
+  age_years := date_part('year', age(current_date, new.birth_date))::integer;
+  if new.course_track = 'kids_teens' then
+    if age_years < 5 or age_years >= 18 then
+      raise exception 'A turma infantojuvenil atende pessoas de 5 a 17 anos.';
+    end if;
+    if coalesce(length(trim(new.guardian_name)), 0) < 3
+      or coalesce(length(regexp_replace(new.guardian_phone, '\\D', '', 'g')), 0) < 8
+      or not new.guardian_consent then
+      raise exception 'Dados e autorização do responsável legal são obrigatórios.';
+    end if;
+  elsif new.course_track = 'adults' then
+    if age_years < 18 then raise exception 'O curso adulto exige idade mínima de 18 anos.'; end if;
+  else
+    raise exception 'Modalidade de curso inválida.';
+  end if;
+  if not new.data_consent then raise exception 'O consentimento para tratamento dos dados é obrigatório.'; end if;
+  return new;
+end $;
+
+create trigger course_enrollment_validate
+before insert on public.course_enrollments
+for each row execute function public.validate_course_enrollment();
 
 create index course_enrollments_created_idx on public.course_enrollments(created_at desc);
 create index course_enrollments_track_status_idx on public.course_enrollments(course_track, status);

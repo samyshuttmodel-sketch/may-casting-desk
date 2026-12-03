@@ -181,6 +181,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/inscricao-cursos': typeof InscricaoCursosRoute
   '/_authenticated/calendario': typeof AuthenticatedCalendarioRoute
   '/_authenticated/mensagens': typeof AuthenticatedMensagensRoute
   '/_authenticated/notificacoes': typeof AuthenticatedNotificacoesRoute
@@ -292,6 +293,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inscricao-cursos': {
+      id: '/inscricao-cursos'
+      path: '/inscricao-cursos'
+      fullPath: '/inscricao-cursos'
+      preLoaderRoute: typeof InscricaoCursosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/calendario': {
