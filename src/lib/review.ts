@@ -37,3 +37,18 @@ export function canApply(c: { mode: string; status: string; deadline: string | n
   return c.mode === "aberto" && ["aberto", "inscricoes_abertas"].includes(c.status) && (!c.deadline || c.deadline >= today);
 }
 export const RESPONDABLE = ["convite_recebido", "aguardando_resposta", "inscrito", "disponivel", "indisponivel", "info_solicitada"];
+
+export function validateApplication(availability: string, message: string) {
+  if (availability.trim().length < 3) return "Descreva sua disponibilidade (mín. 3 caracteres).";
+  if (availability.trim().length > 500) return "A disponibilidade deve ter no máximo 500 caracteres.";
+  if (message.trim().length > 1000) return "A mensagem deve ter no máximo 1000 caracteres.";
+  return null;
+}
+
+export type ParticipationResponse = "disponivel" | "indisponivel" | "info_solicitada";
+export function validateParticipationResponse(status: string, response: ParticipationResponse, message: string) {
+  if (!RESPONDABLE.includes(status)) return "Esta participação não aceita mais alterações de disponibilidade.";
+  if (response === "info_solicitada" && message.trim().length < 5) return "Escreva quais informações você precisa (mín. 5 caracteres).";
+  if (message.trim().length > 1000) return "A mensagem deve ter no máximo 1000 caracteres.";
+  return null;
+}
