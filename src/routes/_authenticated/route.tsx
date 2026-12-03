@@ -37,7 +37,16 @@ const MODEL_NAV = [
 function Shell() {
   const { session } = Route.useRouteContext();
   const nav = session.isStaff ? STAFF_NAV : MODEL_NAV;
-  const [open, setOpen] = useState(false);\n  const [darkMode, setDarkMode] = useState(() => typeof window !== "undefined" && window.localStorage.getItem("may-casting-desk-theme") === "dark");\n\n  useEffect(() => {\n    document.documentElement.classList.toggle("dark", darkMode);\n  }, [darkMode]);
+  const [open, setOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.localStorage.getItem("may-casting-desk-theme") === "dark",
+  );
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", darkMode);
+  }, [darkMode]);
   const qc = useQueryClient();
   const navigate = useNavigate();
   const router = useRouter();
