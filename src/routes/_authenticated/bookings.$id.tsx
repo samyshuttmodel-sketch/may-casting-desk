@@ -74,7 +74,6 @@ function BookingDetail() {
           <section>
             <h2 className="mb-3 font-display text-2xl">Briefing e orientações</h2>
             {booking.briefing ? <p className="whitespace-pre-line border border-border p-4 text-sm leading-relaxed">{booking.briefing}</p> : <p className="text-sm text-muted-foreground">Nenhuma instrução adicionada.</p>}
-            {!session.isStaff && booking.notes && <p className="mt-3 whitespace-pre-line border border-border p-4 text-sm">{booking.notes}</p>}
           </section>
         </main>
         <aside className="space-y-5">
