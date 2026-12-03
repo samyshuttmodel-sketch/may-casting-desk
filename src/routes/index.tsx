@@ -36,6 +36,7 @@ function Index() {
             <div className="mt-10 flex flex-wrap gap-3">
               <Button asChild size="lg"><Link to="/auth" search={{ mode: "signup" }}>Quero me cadastrar como modelo</Link></Button>
               <Button asChild size="lg" variant="outline"><Link to="/auth">Já tenho conta</Link></Button>
+              <Button asChild size="lg" variant="outline"><Link to="/inscricao-cursos">Inscrição nos cursos</Link></Button>
             </div>
           </div>
           <aside className="space-y-6 md:col-span-4 md:border-l md:border-border md:pl-8">

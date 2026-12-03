@@ -1,5 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { BookOpen, GraduationCap, Users } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { BookOpen, GraduationCap, Users, ExternalLink } from "lucide-react";
 import { PageHeader, Restricted, Tag } from "@/components/app/ui-bits";
 import { useSession } from "@/lib/use-session";
 
@@ -27,13 +31,19 @@ const programs = [
   },
 ];
 
+type Enrollment = { id: string; full_name: string; birth_date: string; email: string; phone: string; course_track: "kids_teens" | "adults"; guardian_name: string | null; guardian_phone: string | null; status: string; created_at: string };
+
 function Courses() {
   const session = useSession();
+  const qc = useQueryClient();
+  const { data: enrollments = [] } = useQuery({ queryKey: ["course-enrollments"], enabled: session.isStaff, queryFn: async () => { const { data, error } = await supabase.from("course_enrollments").select("*").order("created_at", { ascending: false }); if (error) throw error; return (data ?? []) as unknown as Enrollment[]; } });
+  async function changeStatus(id: string, status: string) { const { error } = await supabase.from("course_enrollments").update({ status }).eq("id", id); if (error) { toast.error(error.message); return; } await qc.invalidateQueries({ queryKey: ["course-enrollments"] }); toast.success("Situação atualizada."); }
   if (!session.isStaff) return <Restricted />;
 
   return (
     <>
       <PageHeader eyebrow="Formação May Company" title="Cursos" description="Organize as modalidades de formação da agência e consulte o público e os conteúdos de cada turma." />
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted-foreground">Link público para receber inscrições pelo site.</p><Button asChild><Link to="/inscricao-cursos" target="_blank">Abrir formulário de inscrição <ExternalLink className="ml-2 size-4" /></Link></Button></div>
       <div className="mb-6 grid gap-3 sm:grid-cols-2">
         <div className="border border-border bg-card p-4">
           <div className="mb-2 flex items-center gap-2 text-muted-foreground"><Users className="size-4" /><span className="eyebrow">Público infantojuvenil</span></div>
@@ -63,7 +73,7 @@ function Courses() {
           </article>
         ))}
       </div>
-      <p className="mt-6 text-xs text-muted-foreground">Esta área apresenta as modalidades de curso. Valores, calendário de aulas, matrículas e controle de alunos ainda não estão cadastrados nesta etapa.</p>
+      <section className="mt-10"><div className="mb-4 flex items-center justify-between"><h2 className="font-display text-3xl">Inscrições recebidas</h2><span className="eyebrow">{enrollments.length} inscrições</span></div>{enrollments.length === 0 ? <p className="border border-border p-5 text-sm text-muted-foreground">Nenhuma inscrição recebida até o momento.</p> : <div className="space-y-3">{enrollments.map((entry) => <article key={entry.id} className="grid gap-3 border border-border p-4 sm:grid-cols-[1fr_auto] sm:items-center"><div><p className="font-medium">{entry.full_name}</p><p className="text-sm text-muted-foreground">{entry.course_track === "kids_teens" ? "Turma 5 a 17 anos" : "Curso Adultos"} · {new Date(entry.birth_date + "T12:00:00").toLocaleDateString("pt-BR")}</p><p className="text-xs text-muted-foreground">{entry.email} · {entry.phone}</p>{entry.guardian_name && <p className="text-xs text-muted-foreground">Responsável: {entry.guardian_name} · {entry.guardian_phone}</p>}</div><div className="flex flex-wrap items-center gap-2"><select aria-label={"Situação de " + entry.full_name} className="border border-border bg-background px-3 py-2 text-sm" value={entry.status} onChange={(e) => void changeStatus(entry.id, e.target.value)}><option value="pendente">Pendente</option><option value="contatado">Contatado</option><option value="matriculado">Matriculado</option><option value="lista_espera">Lista de espera</option><option value="recusado">Recusado</option></select></div></article>)}</div>}</section>
     </>
   );
 }
