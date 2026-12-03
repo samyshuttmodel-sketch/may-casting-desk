@@ -522,6 +522,63 @@ export type Database = {
         }
         Relationships: []
       }
+      course_enrollments: {
+        Row: {
+          availability: string | null
+          birth_date: string
+          course_track: string
+          created_at: string
+          data_consent: boolean
+          email: string
+          full_name: string
+          guardian_consent: boolean
+          guardian_name: string | null
+          guardian_phone: string | null
+          guardian_relation: string | null
+          id: string
+          phone: string
+          staff_notes: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          availability?: string | null
+          birth_date: string
+          course_track: string
+          created_at?: string
+          data_consent?: boolean
+          email: string
+          full_name: string
+          guardian_consent?: boolean
+          guardian_name?: string | null
+          guardian_phone?: string | null
+          guardian_relation?: string | null
+          id?: string
+          phone: string
+          staff_notes?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          availability?: string | null
+          birth_date?: string
+          course_track?: string
+          created_at?: string
+          data_consent?: boolean
+          email?: string
+          full_name?: string
+          guardian_consent?: boolean
+          guardian_name?: string | null
+          guardian_phone?: string | null
+          guardian_relation?: string | null
+          id?: string
+          phone?: string
+          staff_notes?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           body: string | null
