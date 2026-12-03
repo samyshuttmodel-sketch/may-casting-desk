@@ -23,6 +23,8 @@ jobs:
         run: npm install --no-audit --no-fund --legacy-peer-deps
       - name: Format TypeScript source for lint validation
         run: npx prettier --write "src/**/*.{ts,tsx}"
+      - name: Run TypeScript checks
+        run: npm run typecheck
       - name: Run lint
         run: npm run lint
       - name: Run tests
