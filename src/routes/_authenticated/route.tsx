@@ -22,6 +22,7 @@ const STAFF_NAV = [
   { to: "/modelos", label: "Modelos" },
   { to: "/castings", label: "Castings" },
   { to: "/bookings", label: "Bookings" },
+  { to: "/cursos", label: "Cursos" },
   { to: "/calendario", label: "Calendário" },
   { to: "/mensagens", label: "Mensagens" },
   { to: "/relatorios", label: "Relatórios" },
