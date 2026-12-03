@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Download, LockKeyhole } from "lucide-react";
+import { Download } from "lucide-react";
 import { toast } from "sonner";
 import { bookingsQuery, castingsQuery, modelsQuery, type Booking, type Casting, type Model } from "@/lib/queries";
 import { useSession } from "@/lib/use-session";
@@ -20,7 +20,7 @@ function Reports(){
 function ReportData(){
  const {data:bookings}=useSuspenseQuery(bookingsQuery());const {data:models}=useSuspenseQuery(modelsQuery());const {data:castings}=useSuspenseQuery(castingsQuery());
  const [from,setFrom]=useState("");const [to,setTo]=useState("");
- const filtered=(bookings as Booking[]).filter(b=>(!from||!b.work_date||b.work_date>=from)&&(!to||!b.work_date||b.work_date<=to));
+ const filtered=(bookings as Booking[]).filter(b=>(!from||(!!b.work_date&&b.work_date>=from))&&(!to||(!!b.work_date&&b.work_date<=to)));
  const gross=filtered.reduce((s,b)=>s+Number(b.fee||0),0),agency=filtered.reduce((s,b)=>s+Number(b.agency_amount||0),0),net=filtered.reduce((s,b)=>s+Number(b.model_net||0),0);
  const pending=filtered.filter(b=>["aguardando_confirmacao","aguardando_pagamento"].includes(b.status));
  const statuses=Object.entries(BOOKING_STATUS).map(([key,label])=>({key,label,count:filtered.filter(b=>b.status===key).length}));
