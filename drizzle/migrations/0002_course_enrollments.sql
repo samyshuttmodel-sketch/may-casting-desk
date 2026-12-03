@@ -28,7 +28,7 @@ begin
       raise exception 'A turma infantojuvenil atende pessoas de 5 a 17 anos.';
     end if;
     if coalesce(length(trim(new.guardian_name)), 0) < 3
-      or coalesce(length(regexp_replace(new.guardian_phone, '\\D', '', 'g')), 0) < 8
+      or coalesce(length(regexp_replace(new.guardian_phone, '[^0-9]', '', 'g')), 0) < 8
       or not new.guardian_consent then
       raise exception 'Dados e autorização do responsável legal são obrigatórios.';
     end if;
