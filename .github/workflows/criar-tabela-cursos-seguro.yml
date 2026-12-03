@@ -32,7 +32,7 @@ jobs:
           const require = createRequire(join(process.env.RUNNER_TEMP, 'course-client', 'package.json'));
           const postgres = require('postgres');
           if (!process.env.LOVABLE_DB_MIGRATION_URL) {
-            console.error('A configuracao segura de acesso ao banco nao esta disponivel.');
+            console.error('::error::A configuracao segura de acesso ao banco nao esta disponivel.');
             process.exit(1);
           }
           const root = 'drizzle/migrations/';
@@ -63,7 +63,7 @@ jobs:
             console.log('Tabela criada e regras de acesso verificadas. Nenhuma inscricao foi enviada.');
           } catch (error) {
             const safe = new Set(['table_exists','prerequisites_missing','history_mismatch','security_verification']);
-            console.error('Operacao interrompida sem alteracoes confirmadas: ' + (safe.has(error.message) ? error.message : 'verificacao ou conexao com o banco falhou'));
+            console.error('::error::Operacao interrompida sem alteracoes confirmadas: ' + (safe.has(error.message) ? error.message : 'verificacao ou conexao com o banco falhou'));
             process.exitCode = 1;
           } finally {
             await sql.end();
