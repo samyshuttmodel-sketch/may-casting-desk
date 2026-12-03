@@ -102,10 +102,22 @@ function Shell() {
           <button className="lg:hidden" onClick={() => setOpen(true)} aria-label="Abrir menu"><Menu className="size-5" /></button>
           <span className="font-display text-lg tracking-[0.18em] lg:hidden">MAY</span>
           <span className="hidden lg:block" />
-          <Link to="/notificacoes" className="relative" aria-label="Notificações">
-            <Bell className="size-5" strokeWidth={1.5} />
-            {unread > 0 && <span className="absolute -top-1.5 -right-2 bg-accent px-1 text-[0.6rem] font-semibold text-accent-foreground">{unread}</span>}
-          </Link>
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+              aria-label={darkMode ? "Ativar modo claro" : "Ativar modo escuro"}
+              title={darkMode ? "Ativar modo claro" : "Ativar modo escuro"}
+            >
+              {darkMode ? <Sun className="size-5" /> : <Moon className="size-5" />}
+              <span className="hidden sm:inline">{darkMode ? "Modo claro" : "Modo escuro"}</span>
+            </button>
+            <Link to="/notificacoes" className="relative" aria-label="Notificações">
+              <Bell className="size-5" strokeWidth={1.5} />
+              {unread > 0 && <span className="absolute -top-1.5 -right-2 bg-accent px-1 text-[0.6rem] font-semibold text-accent-foreground">{unread}</span>}
+            </Link>
+          </div>
         </header>
         <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
           <Outlet />
