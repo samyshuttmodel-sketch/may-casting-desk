@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { Bell, Menu, X, LogOut } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Bell, Menu, X, LogOut, Sun, Moon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { loadSession } from "@/lib/session";
 import { notificationsQuery } from "@/lib/queries";
@@ -38,6 +38,15 @@ function Shell() {
   const { session } = Route.useRouteContext();
   const nav = session.isStaff ? STAFF_NAV : MODEL_NAV;
   const [open, setOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.localStorage.getItem("may-casting-desk-theme") === "dark",
+  );
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", darkMode);
+  }, [darkMode]);
   const qc = useQueryClient();
   const navigate = useNavigate();
   const router = useRouter();
@@ -50,6 +59,13 @@ function Shell() {
     await supabase.auth.signOut();
     await router.invalidate();
     navigate({ to: "/auth", replace: true });
+  }
+
+  function toggleTheme() {
+    const next = !darkMode;
+    setDarkMode(next);
+    document.documentElement.classList.toggle("dark", next);
+    window.localStorage.setItem("may-casting-desk-theme", next ? "dark" : "light");
   }
 
   const links = (
