@@ -19,7 +19,7 @@ create table public.course_enrollments (
 );
 
 create or replace function public.validate_course_enrollment()
-returns trigger language plpgsql set search_path = public as $
+returns trigger language plpgsql set search_path = public as $$
 declare age_years integer;
 begin
   age_years := date_part('year', age(current_date, new.birth_date))::integer;
@@ -39,7 +39,7 @@ begin
   end if;
   if not new.data_consent then raise exception 'O consentimento para tratamento dos dados é obrigatório.'; end if;
   return new;
-end $;
+end $$;
 
 create trigger course_enrollment_validate
 before insert on public.course_enrollments
