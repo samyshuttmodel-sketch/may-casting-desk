@@ -1,16 +1,135 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Globe2, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, selectClass } from "@/components/app/ui-bits";
 
 export const Route = createFileRoute("/inscricao-cursos")({
-  head: () => ({ meta: [{ title: "Inscrição nos cursos — May Company" }, { name: "description", content: "Inscreva-se nos cursos de formação da May Company." }] }),
+  head: () => ({
+    meta: [
+      { title: "Cursos e inscrições — May Company" },
+      { name: "description", content: "Conheça os cursos da May Company e faça sua inscrição no formulário correspondente." },
+    ],
+  }),
   component: CourseEnrollment,
 });
+
+type CourseTrack = "adults" | "kids_teens";
+
+const courses = [
+  {
+    track: "adults" as const,
+    title: "Preparação para o Mercado Internacional",
+    audience: "A partir de 18 anos",
+    description:
+      "Preparação técnica para modelos que desejam apresentar seu material a mercados internacionais e participar de processos seletivos fora do Brasil.",
+    topics: [
+      "Técnica de passarela e postura profissional",
+      "Interpretação e expressão diante da câmera",
+      "Poses para campanhas, editoriais e fotografia comercial",
+      "Preparação de apresentação e comportamento em castings",
+    ],
+    icon: Globe2,
+    button: "Inscrever-se no curso internacional",
+  },
+  {
+    track: "kids_teens" as const,
+    title: "Modelo Kids & Teens",
+    audience: "De 5 a 17 anos",
+    description:
+      "Formação para crianças e adolescentes com atividades de passarela, expressão e desenvolvimento de repertório para trabalhos de moda e publicidade, respeitando cada faixa etária.",
+    topics: [
+      "Passarela, postura e coordenação",
+      "Interpretação e expressão corporal",
+      "Poses para fotos, campanhas e editoriais",
+      "Desenvolvimento de confiança diante das câmeras",
+    ],
+    icon: Users,
+    button: "Inscrever-se no curso Kids & Teens",
+  },
+];
+
+function CourseEnrollment() {
+  const [selected, setSelected] = useState<CourseTrack | null>(null);
+  const [submitted, setSubmitted] = useState(false);
+
+  if (submitted) {
+    return (
+      <main className="min-h-screen bg-background px-5 py-16">
+        <div className="mx-auto max-w-xl border border-border p-8 text-center">
+          <CheckCircle2 className="mx-auto mb-4 size-10 text-accent" />
+          <p className="eyebrow mb-3">May Company · Cursos</p>
+          <h1 className="font-display text-4xl">Inscrição recebida</h1>
+          <p className="mt-4 text-muted-foreground">
+            A equipe da May Company recebeu seus dados. Entraremos em contato pelo e-mail ou telefone informado para apresentar os próximos passos.
+          </p>
+          <Button className="mt-8" onClick={() => { setSubmitted(false); setSelected(null); }}>
+            Ver os cursos
+          </Button>
+        </div>
+      </main>
+    );
+  }
+
+  const course = courses.find((item) => item.track === selected);
+
+  return (
+    <main className="min-h-screen bg-background px-5 py-10 sm:py-16">
+      <div className="mx-auto max-w-5xl">
+        <Link to="/" className="mb-8 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="size-4" /> Voltar ao início
+        </Link>
+        <p className="eyebrow mb-3">May Company · Formação</p>
+        <h1 className="font-display text-5xl sm:text-6xl">Cursos</h1>
+        <p className="mt-4 max-w-2xl text-muted-foreground">
+          Escolha a formação desejada. Cada curso possui apresentação e formulário de inscrição próprios.
+        </p>
+
+        {!course ? (
+          <div className="mt-10 grid gap-5 md:grid-cols-2">
+            {courses.map((item) => {
+              const Icon = item.icon;
+              return (
+                <article key={item.track} className="flex flex-col border border-border bg-card p-6 sm:p-8">
+                  <div className="mb-5 flex size-12 items-center justify-center border border-border">
+                    <Icon className="size-6" />
+                  </div>
+                  <p className="eyebrow">{item.audience}</p>
+                  <h2 className="mt-2 font-display text-3xl leading-tight">{item.title}</h2>
+                  <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{item.description}</p>
+                  <div className="mt-6">
+                    <p className="eyebrow mb-3">Conteúdo programático</p>
+                    <ul className="space-y-2 text-sm">
+                      {item.topics.map((topic) => (
+                        <li key={topic} className="flex gap-2"><span className="text-accent">—</span><span>{topic}</span></li>
+                      ))}
+                    </ul>
+                  </div>
+                  <Button className="mt-8 w-full" onClick={() => setSelected(item.track)}>
+                    {item.button}
+                  </Button>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <section className="mx-auto mt-10 max-w-3xl border border-border p-5 sm:p-8">
+            <button type="button" onClick={() => setSelected(null)} className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+              <ArrowLeft className="size-4" /> Escolher outro curso
+            </button>
+            <p className="eyebrow">{course.audience}</p>
+            <h2 className="mt-2 font-display text-4xl">{course.title}</h2>
+            <p className="mt-3 text-sm text-muted-foreground">{course.description}</p>
+            <CourseForm track={selected!} onSuccess={() => setSubmitted(true)} />
+          </section>
+        )}
+      </div>
+    </main>
+  );
+}
 
 function getAge(date: string) {
   if (!date) return null;
@@ -22,8 +141,7 @@ function getAge(date: string) {
   return age;
 }
 
-function CourseEnrollment() {
-  const [track, setTrack] = useState<"kids_teens" | "adults">("kids_teens");
+function CourseForm({ track, onSuccess }: { track: CourseTrack; onSuccess: () => void }) {
   const [fullName, setFullName] = useState("");
   const [birthDate, setBirthDate] = useState("");
   const [email, setEmail] = useState("");
@@ -36,23 +154,19 @@ function CourseEnrollment() {
   const [availability, setAvailability] = useState("");
   const [website, setWebsite] = useState("");
   const [busy, setBusy] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
   const age = getAge(birthDate);
   const minor = age !== null && age < 18;
+  const isKids = track === "kids_teens";
 
-  async function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (website.trim()) return;
     if (fullName.trim().length < 3 || !birthDate || !email.includes("@") || phone.replace(/\D/g, "").length < 8) {
       toast.error("Confira nome, nascimento, e-mail e telefone.");
       return;
     }
-    if (age === null || age < 5 || age > 110) {
-      toast.error("A idade informada não é válida para inscrição.");
-      return;
-    }
-    if ((track === "kids_teens" && (age < 5 || age >= 18)) || (track === "adults" && age < 18)) {
-      toast.error(track === "kids_teens" ? "Esta turma atende pessoas de 5 a 17 anos." : "O curso adulto é destinado a pessoas com 18 anos ou mais.");
+    if (age === null || age < 5 || age > 110 || (isKids ? age >= 18 : age < 18)) {
+      toast.error(isKids ? "O curso Kids & Teens atende pessoas de 5 a 17 anos." : "O curso internacional é destinado a pessoas com 18 anos ou mais.");
       return;
     }
     if (minor && (!guardianName.trim() || guardianPhone.replace(/\D/g, "").length < 8 || !guardianConsent)) {
@@ -65,7 +179,7 @@ function CourseEnrollment() {
     }
     setBusy(true);
     try {
-      const payload = {
+      const { error } = await supabase.from("course_enrollments").insert({
         full_name: fullName.trim(),
         birth_date: birthDate,
         email: email.trim().toLowerCase(),
@@ -78,10 +192,9 @@ function CourseEnrollment() {
         data_consent: dataConsent,
         availability: availability.trim() || null,
         status: "pendente",
-      };
-      const { error } = await supabase.from("course_enrollments").insert(payload);
+      });
       if (error) throw error;
-      setSubmitted(true);
+      onSuccess();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Não foi possível enviar sua inscrição. Tente novamente.");
     } finally {
@@ -89,53 +202,43 @@ function CourseEnrollment() {
     }
   }
 
-  if (submitted) {
-    return <main className="min-h-screen bg-background px-5 py-16"><div className="mx-auto max-w-xl border border-border p-8 text-center">
-      <CheckCircle2 className="mx-auto mb-4 size-10 text-accent" />
-      <p className="eyebrow mb-3">May Company · Cursos</p>
-      <h1 className="font-display text-4xl">Inscrição recebida</h1>
-      <p className="mt-4 text-muted-foreground">A equipe da May Company recebeu seus dados. Entraremos em contato pelo e-mail ou telefone informado para apresentar os próximos passos.</p>
-      <Button asChild className="mt-8"><Link to="/">Voltar ao início</Link></Button>
-    </div></main>;
-  }
-
-  return <main className="min-h-screen bg-background px-5 py-10 sm:py-16">
-    <div className="mx-auto max-w-3xl">
-      <Link to="/" className="mb-8 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" /> Voltar</Link>
-      <p className="eyebrow mb-3">May Company · Formação</p>
-      <h1 className="font-display text-5xl sm:text-6xl">Inscrição nos cursos</h1>
-      <p className="mt-4 max-w-2xl text-muted-foreground">Preencha o formulário para demonstrar interesse. A inscrição será analisada pela equipe; a vaga só será confirmada após contato da agência.</p>
-      <div className="mt-8 grid gap-3 sm:grid-cols-2">
-        <button type="button" onClick={() => setTrack("kids_teens")} className={`border p-4 text-left transition-colors ${track === "kids_teens" ? "border-accent bg-accent/10" : "border-border"}`}>
-          <span className="eyebrow">Turma infantojuvenil</span><span className="mt-2 block font-display text-2xl">5 a 17 anos</span>
-        </button>
-        <button type="button" onClick={() => setTrack("adults")} className={`border p-4 text-left transition-colors ${track === "adults" ? "border-accent bg-accent/10" : "border-border"}`}>
-          <span className="eyebrow">Turma adulta</span><span className="mt-2 block font-display text-2xl">18 anos ou mais</span>
-        </button>
+  return (
+    <form onSubmit={submit} className="mt-8 space-y-6 border-t border-border pt-6">
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field label="Nome completo"><Input required maxLength={120} value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" /></Field>
+        <Field label="Data de nascimento"><Input required type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} /></Field>
+        <Field label="E-mail"><Input required type="email" maxLength={255} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></Field>
+        <Field label="Telefone / WhatsApp"><Input required type="tel" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" /></Field>
       </div>
-      <form onSubmit={submit} className="mt-8 space-y-6 border border-border p-5 sm:p-8">
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Nome completo"><Input required maxLength={120} value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" /></Field>
-          <Field label="Data de nascimento"><Input required type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} /></Field>
-          <Field label="E-mail"><Input required type="email" maxLength={255} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></Field>
-          <Field label="Telefone / WhatsApp"><Input required type="tel" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" /></Field>
-        </div>
-        {age !== null && <p className="text-sm text-muted-foreground">Idade calculada: {age} anos</p>}
-        {minor && <section className="space-y-4 border border-border bg-muted/30 p-4">
-          <h2 className="font-display text-2xl">Dados do responsável legal</h2>
+      {age !== null && <p className="text-sm text-muted-foreground">Idade calculada: {age} anos</p>}
+      {minor && (
+        <section className="space-y-4 border border-border bg-muted/30 p-4">
+          <h3 className="font-display text-2xl">Dados do responsável legal</h3>
           <div className="grid gap-4 sm:grid-cols-3">
             <Field label="Nome do responsável"><Input required value={guardianName} onChange={(e) => setGuardianName(e.target.value)} maxLength={120} /></Field>
             <Field label="Telefone do responsável"><Input required type="tel" value={guardianPhone} onChange={(e) => setGuardianPhone(e.target.value)} maxLength={30} /></Field>
             <Field label="Parentesco"><Input value={guardianRelation} onChange={(e) => setGuardianRelation(e.target.value)} maxLength={60} /></Field>
           </div>
-          <label className="flex items-start gap-3 text-sm"><input className="mt-1" type="checkbox" checked={guardianConsent} onChange={(e) => setGuardianConsent(e.target.checked)} /><span>Declaro ser responsável legal e autorizo o envio desta inscrição e o contato da May Company sobre o curso.</span></label>
-        </section>}
-        <Field label="Disponibilidade ou observações (opcional)"><textarea className={selectClass + " min-h-24"} value={availability} onChange={(e) => setAvailability(e.target.value)} maxLength={500} placeholder="Informe dias e horários de preferência." /></Field>
-        <div className="hidden" aria-hidden="true"><label>Não preencher<input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} /></label></div>
-        <label className="flex items-start gap-3 text-sm"><input className="mt-1" type="checkbox" checked={dataConsent} onChange={(e) => setDataConsent(e.target.checked)} /><span>Autorizo a May Company a utilizar estes dados para analisar e responder à inscrição, conforme a política de privacidade.</span></label>
-        <Button type="submit" className="w-full sm:w-auto" disabled={busy}>{busy ? "Enviando…" : "Enviar inscrição"}</Button>
-      </form>
-      <p className="mt-5 text-xs text-muted-foreground">O envio não garante matrícula nem reserva de vaga. Para menores, a inscrição depende da autorização do responsável legal.</p>
-    </div>
-  </main>;
+          <label className="flex items-start gap-3 text-sm">
+            <input className="mt-1" type="checkbox" checked={guardianConsent} onChange={(e) => setGuardianConsent(e.target.checked)} />
+            <span>Declaro ser responsável legal e autorizo o envio desta inscrição e o contato da May Company sobre o curso.</span>
+          </label>
+        </section>
+      )}
+      <Field label="Disponibilidade ou observações (opcional)">
+        <textarea className={selectClass + " min-h-24"} value={availability} onChange={(e) => setAvailability(e.target.value)} maxLength={500} placeholder="Informe dias e horários de preferência." />
+      </Field>
+      <div className="hidden" aria-hidden="true">
+        <label>Não preencher<input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} /></label>
+      </div>
+      <label className="flex items-start gap-3 text-sm">
+        <input className="mt-1" type="checkbox" checked={dataConsent} onChange={(e) => setDataConsent(e.target.checked)} />
+        <span>Autorizo a May Company a utilizar estes dados para analisar e responder à inscrição, conforme a política de privacidade.</span>
+      </label>
+      <Button type="submit" className="w-full sm:w-auto" disabled={busy}>{busy ? "Enviando…" : "Enviar inscrição"}</Button>
+      <p className="text-xs text-muted-foreground">
+        O envio não garante matrícula nem reserva de vaga. {isKids ? "Para menores, a inscrição depende da autorização do responsável legal." : "A equipe entrará em contato para informar as próximas etapas."}
+      </p>
+    </form>
+  );
 }
