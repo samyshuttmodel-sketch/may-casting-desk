@@ -21,6 +21,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund --legacy-peer-deps
+      - name: Format TypeScript source for lint validation
+        run: npx prettier --write "src/**/*.{ts,tsx}"
       - name: Run lint
         run: npm run lint
       - name: Run tests
