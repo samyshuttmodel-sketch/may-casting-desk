@@ -36,7 +36,13 @@ export function MediaManager({ modelId, editable = true }: { modelId: string; ed
         const up = await supabase.storage.from("model-media").upload(path, f, { contentType: f.type });
         if (up.error) throw up.error;
         const { error } = await supabase.from("model_media").insert({ model_id: modelId, kind, path });
-        if (error) throw error;
+        if (error) {
+          const rollback = await supabase.storage.from("model-media").remove([path]);
+          if (rollback.error) {
+            throw new Error(`Não foi possível registrar o material e a limpeza do arquivo também falhou: ${error.message}; ${rollback.error.message}`);
+          }
+          throw error;
+        }
       }
       toast.success("Material enviado.");
       qc.invalidateQueries({ queryKey: ["media", modelId] });
@@ -49,10 +55,17 @@ export function MediaManager({ modelId, editable = true }: { modelId: string; ed
 
   async function remove(id: string, path: string) {
     if (!confirm("Remover este material?")) return;
-    await supabase.storage.from("model-media").remove([path]);
+    const { error: storageError } = await supabase.storage.from("model-media").remove([path]);
+    if (storageError) {
+      toast.error(`Não foi possível remover o arquivo: ${storageError.message}`);
+      return;
+    }
     const { error } = await supabase.from("model_media").delete().eq("id", id);
-    if (error) toast.error(error.message);
-    else qc.invalidateQueries({ queryKey: ["media", modelId] });
+    if (error) {
+      toast.error(`Arquivo removido, mas o registro não foi atualizado: ${error.message}`);
+      return;
+    }
+    qc.invalidateQueries({ queryKey: ["media", modelId] });
   }
 
   return (
@@ -109,7 +122,13 @@ export function DocumentManager({ modelId, staff }: { modelId: string; staff: bo
       const up = await supabase.storage.from("model-documents").upload(path, f, { contentType: f.type });
       if (up.error) throw up.error;
       const { error } = await supabase.from("model_documents").insert({ model_id: modelId, kind, path });
-      if (error) throw error;
+      if (error) {
+        const rollback = await supabase.storage.from("model-documents").remove([path]);
+        if (rollback.error) {
+          throw new Error(`Não foi possível registrar o documento e a limpeza do arquivo também falhou: ${error.message}; ${rollback.error.message}`);
+        }
+        throw error;
+      }
       toast.success("Documento enviado com segurança.");
       qc.invalidateQueries({ queryKey: ["docs", modelId] });
     } catch (e) {
