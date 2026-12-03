@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -43,7 +43,7 @@ function Courses() {
   return (
     <>
       <PageHeader eyebrow="Formação May Company" title="Cursos" description="Organize as modalidades de formação da agência e consulte o público e os conteúdos de cada turma." />
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted-foreground">Link público para receber inscrições pelo site.</p><Button asChild><Link to="/inscricao-cursos" target="_blank">Ver cursos e formulários de inscrição <ExternalLink className="ml-2 size-4" /></Link></Button></div>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted-foreground">Link público para receber inscrições pelo site.</p><Button asChild><a href="https://pages.toqi.life/p/skfyul7rhthytyi5kmx236v23q" target="_blank" rel="noopener noreferrer">Abrir formulário de inscrição <ExternalLink className="ml-2 size-4" /></a></Button></div>
       <div className="mb-6 grid gap-3 sm:grid-cols-2">
         <div className="border border-border bg-card p-4">
           <div className="mb-2 flex items-center gap-2 text-muted-foreground"><Users className="size-4" /><span className="eyebrow">Público infantojuvenil</span></div>
