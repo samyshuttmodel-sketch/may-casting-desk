@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Bell, Menu, X, LogOut } from "lucide-react";
+import { Bell, Menu, X, LogOut, Sun, Moon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { loadSession } from "@/lib/session";
 import { notificationsQuery } from "@/lib/queries";
@@ -37,7 +37,7 @@ const MODEL_NAV = [
 function Shell() {
   const { session } = Route.useRouteContext();
   const nav = session.isStaff ? STAFF_NAV : MODEL_NAV;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false);\n  const [darkMode, setDarkMode] = useState(() => typeof window !== "undefined" && window.localStorage.getItem("may-casting-desk-theme") === "dark");\n\n  useState(() => {\n    if (typeof document !== "undefined") document.documentElement.classList.toggle("dark", darkMode);\n    return null;\n  });
   const qc = useQueryClient();
   const navigate = useNavigate();
   const router = useRouter();
@@ -52,7 +52,7 @@ function Shell() {
     navigate({ to: "/auth", replace: true });
   }
 
-  const links = (
+  function toggleTheme() {\n    const next = !darkMode;\n    setDarkMode(next);\n    document.documentElement.classList.toggle("dark", next);\n    window.localStorage.setItem("may-casting-desk-theme", next ? "dark" : "light");\n  }\n\n  const links = (
     <nav className="flex flex-col gap-1">
       {nav.map((n) => (
         <Link key={n.to} to={n.to} onClick={() => setOpen(false)}
