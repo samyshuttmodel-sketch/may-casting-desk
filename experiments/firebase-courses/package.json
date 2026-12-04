@@ -1,0 +1,9 @@
+{
+  "name": "may-casting-desk-firebase-courses-experiment",
+  "private": true,
+  "version": "0.0.0-experiment",
+  "description": "Isolated local Firestore Emulator enrollment experiment; never production",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs"
+  }
+}
