@@ -17,9 +17,17 @@ concurrency:
 
 jobs:
   migrate:
-    if: ${{ inputs.confirm_production == 'APPLY' }}
     runs-on: ubuntu-latest
     steps:
+      - name: Require explicit production confirmation
+        env:
+          CONFIRM_PRODUCTION: ${{ inputs.confirm_production }}
+        run: |
+          if [[ "$CONFIRM_PRODUCTION" != "APPLY" ]]; then
+            echo "::error::Confirmation did not match APPLY. No database changes were made."
+            exit 1
+          fi
+
       - name: Checkout
         uses: actions/checkout@v4
 
@@ -28,11 +36,16 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y postgresql-client
 
-      - name: Verify database secret
+      - name: Verify database secret and target
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        shell: bash
         run: |
+          set -euo pipefail
           test -n "$SUPABASE_DB_URL" || (echo "::error::Missing GitHub secret SUPABASE_DB_URL" && exit 1)
+          authority="${SUPABASE_DB_URL#*@}"
+          target_host="${authority%%/*}"
+          echo "Connected migration target host: $target_host"
 
       - name: Inspect core schema and install it only when absent
         env:
@@ -45,18 +58,19 @@ jobs:
               (to_regtype('public.app_role') is not null)::int,
               (to_regclass('public.user_roles') is not null)::int,
               (to_regclass('public.models') is not null)::int,
-              (to_regprocedure('public.is_staff(uuid)') is not null)::int
+              (to_regprocedure('public.is_staff(uuid)') is not null)::int,
+              (to_regclass('public.model_media') is not null)::int
           ")
-          IFS='|' read -r app_role user_roles models is_staff <<< "$state"
-          echo "Core schema markers: app_role=$app_role user_roles=$user_roles models=$models is_staff=$is_staff"
+          IFS='|' read -r app_role user_roles models is_staff model_media <<< "$state"
+          echo "Core schema markers: app_role=$app_role user_roles=$user_roles models=$models is_staff=$is_staff model_media=$model_media"
 
-          if [[ "$app_role$user_roles$models$is_staff" == "0000" ]]; then
+          if [[ "$app_role$user_roles$models$is_staff$model_media" == "00000" ]]; then
             echo "Core schema is absent; applying the canonical core migration."
             psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f drizzle/migrations/0000_casting_desk_core.sql
-          elif [[ "$app_role$user_roles$models$is_staff" == "1111" ]]; then
-            echo "Core schema and staff helper already exist; skipping core migration."
+          elif [[ "$app_role$user_roles$models$is_staff$model_media" == "11111" ]]; then
+            echo "Core schema and portfolio prerequisites already exist; skipping core migration."
           else
-            echo "::error::Partial core schema detected. Stopping without dropping or overwriting data. Inspect the four markers above before continuing."
+            echo "::error::Partial or incompatible core schema detected. Stopping without dropping or overwriting data. Inspect the five markers above before continuing."
             exit 1
           fi
 
@@ -75,14 +89,37 @@ jobs:
       - name: Verify installed schema, RLS and policies
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        shell: bash
         run: |
-          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -c "
-            select
-              to_regclass('public.user_roles') is not null as user_roles_exists,
-              to_regclass('public.models') is not null as models_exists,
-              to_regprocedure('public.is_staff(uuid)') is not null as staff_helper_exists,
-              to_regclass('public.course_enrollments') is not null as enrollments_exists,
-              coalesce((select relrowsecurity from pg_class where oid = to_regclass('public.course_enrollments')), false) as enrollments_rls_enabled,
-              (select count(*) from pg_policies where schemaname = 'public' and tablename = 'course_enrollments') as enrollment_policy_count,
-              to_regclass('public.model_portfolio_shares') is not null as portfolio_shares_exists;
-          "
+          set -euo pipefail
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 <<'SQL'
+          do $$
+          declare
+            policy_total integer;
+          begin
+            if to_regclass('public.course_enrollments') is null then
+              raise exception 'Verification failed: public.course_enrollments does not exist on the connected database.';
+            end if;
+            if not coalesce((select relrowsecurity from pg_class where oid = to_regclass('public.course_enrollments')), false) then
+              raise exception 'Verification failed: RLS is not enabled for course_enrollments.';
+            end if;
+            select count(*) into policy_total
+              from pg_policies
+              where schemaname = 'public' and tablename = 'course_enrollments';
+            if policy_total < 3 then
+              raise exception 'Verification failed: expected at least 3 course_enrollments policies, found %.', policy_total;
+            end if;
+            if to_regclass('public.model_portfolio_shares') is null
+              or to_regclass('public.model_portfolio_share_media') is null then
+              raise exception 'Verification failed: private portfolio tables are missing.';
+            end if;
+          end $$;
+
+          select
+            current_database() as database_name,
+            to_regclass('public.course_enrollments') is not null as enrollments_exists,
+            coalesce((select relrowsecurity from pg_class where oid = to_regclass('public.course_enrollments')), false) as enrollments_rls_enabled,
+            (select count(*) from pg_policies where schemaname = 'public' and tablename = 'course_enrollments') as enrollment_policy_count,
+            to_regclass('public.model_portfolio_shares') is not null as portfolio_shares_exists,
+            to_regclass('public.model_portfolio_share_media') is not null as portfolio_media_exists;
+          SQL
