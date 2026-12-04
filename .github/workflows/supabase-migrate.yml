@@ -1,15 +1,19 @@
-name: Apply course enrollment migration
+name: Apply Supabase database migrations
 
 on:
   workflow_dispatch:
     inputs:
       confirm_production:
-        description: Type APPLY to apply only the course enrollment migration
+        description: Type APPLY to install the core schema and apply portfolio and course migrations
         required: true
         type: string
 
 permissions:
   contents: read
+
+concurrency:
+  group: supabase-production-migrations
+  cancel-in-progress: false
 
 jobs:
   migrate:
@@ -18,13 +22,67 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update
           sudo apt-get install -y postgresql-client
-      - name: Apply course enrollment migration only
+
+      - name: Verify database secret
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
-          test -n "$SUPABASE_DB_URL" || (echo "Missing GitHub secret SUPABASE_DB_URL" && exit 1)
-          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261204000100_course_enrollments.sql
+          test -n "$SUPABASE_DB_URL" || (echo "::error::Missing GitHub secret SUPABASE_DB_URL" && exit 1)
+
+      - name: Inspect core schema and install it only when absent
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          state=$(psql "$SUPABASE_DB_URL" -X -A -t -F '|' -v ON_ERROR_STOP=1 -c "
+            select
+              (to_regtype('public.app_role') is not null)::int,
+              (to_regclass('public.user_roles') is not null)::int,
+              (to_regclass('public.models') is not null)::int,
+              (to_regprocedure('public.is_staff(uuid)') is not null)::int
+          ")
+          IFS='|' read -r app_role user_roles models is_staff <<< "$state"
+          echo "Core schema markers: app_role=$app_role user_roles=$user_roles models=$models is_staff=$is_staff"
+
+          if [[ "$app_role$user_roles$models$is_staff" == "0000" ]]; then
+            echo "Core schema is absent; applying the canonical core migration."
+            psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f drizzle/migrations/0000_casting_desk_core.sql
+          elif [[ "$app_role$user_roles$models$is_staff" == "1111" ]]; then
+            echo "Core schema and staff helper already exist; skipping core migration."
+          else
+            echo "::error::Partial core schema detected. Stopping without dropping or overwriting data. Inspect the four markers above before continuing."
+            exit 1
+          fi
+
+      - name: Apply private portfolio migration
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261203090000_private_model_portfolios.sql
+
+      - name: Apply course enrollment migration
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261204000100_course_enrollments.sql
+
+      - name: Verify installed schema, RLS and policies
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -c "
+            select
+              to_regclass('public.user_roles') is not null as user_roles_exists,
+              to_regclass('public.models') is not null as models_exists,
+              to_regprocedure('public.is_staff(uuid)') is not null as staff_helper_exists,
+              to_regclass('public.course_enrollments') is not null as enrollments_exists,
+              coalesce((select relrowsecurity from pg_class where oid = to_regclass('public.course_enrollments')), false) as enrollments_rls_enabled,
+              (select count(*) from pg_policies where schemaname = 'public' and tablename = 'course_enrollments') as enrollment_policy_count,
+              to_regclass('public.model_portfolio_shares') is not null as portfolio_shares_exists;
+          "
