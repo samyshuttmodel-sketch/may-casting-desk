@@ -2,14 +2,14 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ArrowLeft, CheckCircle2, Globe2, Users } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { courseEnrollmentClient } from "@/lib/course-enrollments";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, selectClass } from "@/components/app/ui-bits";
 
 export const Route = createFileRoute("/inscricao-cursos")({
   head: () => ({
-    meta: [
+    meta: [{ property: "og:title", content: "Cursos e inscrições — May Company" }, { property: "og:description", content: "Conheça os cursos da May Company e faça sua inscrição no formulário correspondente." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
       { title: "Cursos e inscrições — May Company" },
       { name: "description", content: "Conheça os cursos da May Company e faça sua inscrição no formulário correspondente." },
     ],
@@ -123,7 +123,7 @@ function CourseEnrollment() {
             <p className="eyebrow">{course.audience}</p>
             <h2 className="mt-2 font-display text-4xl">{course.title}</h2>
             <p className="mt-3 text-sm text-muted-foreground">{course.description}</p>
-            <CourseForm track={selected!} onSuccess={() => setSubmitted(true)} />
+            <CourseForm track={course.track} onSuccess={() => setSubmitted(true)} />
           </section>
         )}
       </div>
@@ -179,7 +179,7 @@ function CourseForm({ track, onSuccess }: { track: CourseTrack; onSuccess: () =>
     }
     setBusy(true);
     try {
-      const { error } = await supabase.from("course_enrollments").insert({
+      const { error } = await courseEnrollmentClient.from("course_enrollments").insert({
         full_name: fullName.trim(),
         birth_date: birthDate,
         email: email.trim().toLowerCase(),

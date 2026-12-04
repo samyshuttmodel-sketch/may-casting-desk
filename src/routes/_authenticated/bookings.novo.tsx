@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/_authenticated/bookings/novo")({
-  head: () => ({ meta: [{ title: "Novo booking — MAY CASTING DESK" }, { name: "description", content: "Registrar trabalho contratado." }] }),
+  head: () => ({ meta: [{ property: "og:title", content: "Novo booking — MAY CASTING DESK" }, { property: "og:description", content: "Registrar trabalho contratado." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "Novo booking — MAY CASTING DESK" }, { name: "description", content: "Registrar trabalho contratado." }] }),
   component: NewBooking,
 });
 
@@ -55,11 +55,11 @@ function BookingForm() {
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!modelId) return toast.error("Selecione um modelo.");
-    if (!project.trim()) return toast.error("Informe o nome do projeto.");
+    if (!modelId) { toast.error("Selecione um modelo."); return; }
+    if (!project.trim()) { toast.error("Informe o nome do projeto."); return; }
     const gross = Number(fee);
     const rate = Number(pct);
-    if (!Number.isFinite(gross) || gross < 0 || !Number.isFinite(rate) || rate < 0 || rate > 100) return toast.error("Confira o cachê e o percentual de comissão.");
+    if (!Number.isFinite(gross) || gross < 0 || !Number.isFinite(rate) || rate < 0 || rate > 100) { toast.error("Confira o cachê e o percentual de comissão."); return; }
     setSaving(true);
     const { data, error } = await supabase.from("bookings").insert({
       model_id: modelId, casting_id: castingId || null, project: project.trim(),
@@ -72,7 +72,7 @@ function BookingForm() {
       notes: notes.trim() || null, created_by: session.userId, status: "pre_booking",
     }).select("id").single();
     setSaving(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     await qc.invalidateQueries({ queryKey: ["bookings"] });
     toast.success("Booking cadastrado.");
     navigate({ to: "/bookings/$id", params: { id: data.id } });

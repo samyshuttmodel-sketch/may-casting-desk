@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as InscricaoCursosRouteImport } from './routes/inscricao-cursos'
 import { Route as AuthenticatedCalendarioRouteImport } from './routes/_authenticated/calendario'
+import { Route as AuthenticatedCursosRouteImport } from './routes/_authenticated/cursos'
 import { Route as AuthenticatedMensagensRouteImport } from './routes/_authenticated/mensagens'
 import { Route as AuthenticatedNotificacoesRouteImport } from './routes/_authenticated/notificacoes'
 import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
@@ -39,15 +40,24 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
-const InscricaoCursosRoute = InscricaoCursosRouteImport.update({ id: '/inscricao-cursos', path: '/inscricao-cursos', getParentRoute: () => rootRouteImport } as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InscricaoCursosRoute = InscricaoCursosRouteImport.update({
+  id: '/inscricao-cursos',
+  path: '/inscricao-cursos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedCalendarioRoute = AuthenticatedCalendarioRouteImport.update({
   id: '/calendario',
   path: '/calendario',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCursosRoute = AuthenticatedCursosRouteImport.update({
+  id: '/cursos',
+  path: '/cursos',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedMensagensRoute = AuthenticatedMensagensRouteImport.update({
@@ -139,6 +149,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/inscricao-cursos': typeof InscricaoCursosRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
+  '/cursos': typeof AuthenticatedCursosRoute
   '/mensagens': typeof AuthenticatedMensagensRoute
   '/notificacoes': typeof AuthenticatedNotificacoesRoute
   '/painel': typeof AuthenticatedPainelRoute
@@ -160,6 +171,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/inscricao-cursos': typeof InscricaoCursosRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
+  '/cursos': typeof AuthenticatedCursosRoute
   '/mensagens': typeof AuthenticatedMensagensRoute
   '/notificacoes': typeof AuthenticatedNotificacoesRoute
   '/painel': typeof AuthenticatedPainelRoute
@@ -183,6 +195,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/inscricao-cursos': typeof InscricaoCursosRoute
   '/_authenticated/calendario': typeof AuthenticatedCalendarioRoute
+  '/_authenticated/cursos': typeof AuthenticatedCursosRoute
   '/_authenticated/mensagens': typeof AuthenticatedMensagensRoute
   '/_authenticated/notificacoes': typeof AuthenticatedNotificacoesRoute
   '/_authenticated/painel': typeof AuthenticatedPainelRoute
@@ -206,6 +219,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/inscricao-cursos'
     | '/calendario'
+    | '/cursos'
     | '/mensagens'
     | '/notificacoes'
     | '/painel'
@@ -225,7 +239,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/inscricao-cursos'
     | '/calendario'
+    | '/cursos'
     | '/mensagens'
     | '/notificacoes'
     | '/painel'
@@ -248,6 +264,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/inscricao-cursos'
     | '/_authenticated/calendario'
+    | '/_authenticated/cursos'
     | '/_authenticated/mensagens'
     | '/_authenticated/notificacoes'
     | '/_authenticated/painel'
@@ -307,6 +324,13 @@ declare module '@tanstack/react-router' {
       path: '/calendario'
       fullPath: '/calendario'
       preLoaderRoute: typeof AuthenticatedCalendarioRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/cursos': {
+      id: '/_authenticated/cursos'
+      path: '/cursos'
+      fullPath: '/cursos'
+      preLoaderRoute: typeof AuthenticatedCursosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/mensagens': {
@@ -419,6 +443,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedCalendarioRoute: typeof AuthenticatedCalendarioRoute
+  AuthenticatedCursosRoute: typeof AuthenticatedCursosRoute
   AuthenticatedMensagensRoute: typeof AuthenticatedMensagensRoute
   AuthenticatedNotificacoesRoute: typeof AuthenticatedNotificacoesRoute
   AuthenticatedPainelRoute: typeof AuthenticatedPainelRoute
@@ -438,6 +463,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCalendarioRoute: AuthenticatedCalendarioRoute,
+  AuthenticatedCursosRoute: AuthenticatedCursosRoute,
   AuthenticatedMensagensRoute: AuthenticatedMensagensRoute,
   AuthenticatedNotificacoesRoute: AuthenticatedNotificacoesRoute,
   AuthenticatedPainelRoute: AuthenticatedPainelRoute,

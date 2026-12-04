@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { courseEnrollmentClient, type Enrollment } from "@/lib/course-enrollments";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { BookOpen, GraduationCap, Users, ExternalLink } from "lucide-react";
@@ -8,7 +8,7 @@ import { PageHeader, Restricted, Tag } from "@/components/app/ui-bits";
 import { useSession } from "@/lib/use-session";
 
 export const Route = createFileRoute("/_authenticated/cursos")({
-  head: () => ({ meta: [{ title: "Cursos — MAY CASTING DESK" }, { name: "description", content: "Cursos de formação da May Company" }] }),
+  head: () => ({ meta: [{ property: "og:title", content: "Cursos — MAY CASTING DESK" }, { property: "og:description", content: "Cursos de formação da May Company" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "Cursos — MAY CASTING DESK" }, { name: "description", content: "Cursos de formação da May Company" }] }),
   component: Courses,
 });
 
@@ -31,13 +31,12 @@ const programs = [
   },
 ];
 
-type Enrollment = { id: string; full_name: string; birth_date: string; email: string; phone: string; course_track: "kids_teens" | "adults"; guardian_name: string | null; guardian_phone: string | null; status: string; created_at: string };
 
 function Courses() {
   const session = useSession();
   const qc = useQueryClient();
-  const { data: enrollments = [] } = useQuery({ queryKey: ["course-enrollments"], enabled: session.isStaff, queryFn: async () => { const { data, error } = await supabase.from("course_enrollments").select("*").order("created_at", { ascending: false }); if (error) throw error; return (data ?? []) as unknown as Enrollment[]; } });
-  async function changeStatus(id: string, status: string) { const { error } = await supabase.from("course_enrollments").update({ status }).eq("id", id); if (error) { toast.error(error.message); return; } await qc.invalidateQueries({ queryKey: ["course-enrollments"] }); toast.success("Situação atualizada."); }
+  const { data: enrollments = [], error: enrollmentError } = useQuery({ queryKey: ["course-enrollments"], enabled: session.isStaff, queryFn: async () => { const { data, error } = await courseEnrollmentClient.from("course_enrollments").select("*").order("created_at", { ascending: false }); if (error) throw error; return (data ?? []) as Enrollment[]; } });
+  async function changeStatus(id: string, status: string) { const { error } = await courseEnrollmentClient.from("course_enrollments").update({ status }).eq("id", id); if (error) { toast.error(error.message); return; } await qc.invalidateQueries({ queryKey: ["course-enrollments"] }); toast.success("Situação atualizada."); }
   if (!session.isStaff) return <Restricted />;
 
   return (
@@ -73,7 +72,7 @@ function Courses() {
           </article>
         ))}
       </div>
-      <section className="mt-10"><div className="mb-4 flex items-center justify-between"><h2 className="font-display text-3xl">Inscrições recebidas</h2><span className="eyebrow">{enrollments.length} inscrições</span></div>{enrollments.length === 0 ? <p className="border border-border p-5 text-sm text-muted-foreground">Nenhuma inscrição recebida até o momento.</p> : <div className="space-y-3">{enrollments.map((entry) => <article key={entry.id} className="grid gap-3 border border-border p-4 sm:grid-cols-[1fr_auto] sm:items-center"><div><p className="font-medium">{entry.full_name}</p><p className="text-sm text-muted-foreground">{entry.course_track === "kids_teens" ? "Modelo Kids & Teens" : "Preparação para o Mercado Internacional"} · {new Date(entry.birth_date + "T12:00:00").toLocaleDateString("pt-BR")}</p><p className="text-xs text-muted-foreground">{entry.email} · {entry.phone}</p>{entry.guardian_name && <p className="text-xs text-muted-foreground">Responsável: {entry.guardian_name} · {entry.guardian_phone}</p>}</div><div className="flex flex-wrap items-center gap-2"><select aria-label={"Situação de " + entry.full_name} className="border border-border bg-background px-3 py-2 text-sm" value={entry.status} onChange={(e) => void changeStatus(entry.id, e.target.value)}><option value="pendente">Pendente</option><option value="contatado">Contatado</option><option value="matriculado">Matriculado</option><option value="lista_espera">Lista de espera</option><option value="recusado">Recusado</option></select></div></article>)}</div>}</section>
+      <section className="mt-10"><div className="mb-4 flex items-center justify-between"><h2 className="font-display text-3xl">Inscrições recebidas</h2><span className="eyebrow">{enrollments.length} inscrições</span></div>{enrollmentError ? <p role="alert" className="border border-border p-5 text-sm text-destructive">Não foi possível carregar as inscrições. O recebimento de inscrições em cursos ainda depende da configuração no banco.</p> : enrollments.length === 0 ? <p className="border border-border p-5 text-sm text-muted-foreground">Nenhuma inscrição recebida até o momento.</p> : <div className="space-y-3">{enrollments.map((entry) => <article key={entry.id} className="grid gap-3 border border-border p-4 sm:grid-cols-[1fr_auto] sm:items-center"><div><p className="font-medium">{entry.full_name}</p><p className="text-sm text-muted-foreground">{entry.course_track === "kids_teens" ? "Modelo Kids & Teens" : "Preparação para o Mercado Internacional"} · {new Date(entry.birth_date + "T12:00:00").toLocaleDateString("pt-BR")}</p><p className="text-xs text-muted-foreground">{entry.email} · {entry.phone}</p>{entry.guardian_name && <p className="text-xs text-muted-foreground">Responsável: {entry.guardian_name} · {entry.guardian_phone}</p>}</div><div className="flex flex-wrap items-center gap-2"><select aria-label={"Situação de " + entry.full_name} className="border border-border bg-background px-3 py-2 text-sm" value={entry.status} onChange={(e) => void changeStatus(entry.id, e.target.value)}><option value="pendente">Pendente</option><option value="contatado">Contatado</option><option value="matriculado">Matriculado</option><option value="lista_espera">Lista de espera</option><option value="recusado">Recusado</option></select></div></article>)}</div>}</section>
     </>
   );
 }

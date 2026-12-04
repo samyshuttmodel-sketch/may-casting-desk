@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/_authenticated/bookings/$id")({
-  head: () => ({ meta: [{ title: "Booking — MAY CASTING DESK" }, { name: "description", content: "Detalhes do trabalho." }] }),
+  head: () => ({ meta: [{ property: "og:title", content: "Booking — MAY CASTING DESK" }, { property: "og:description", content: "Detalhes do trabalho." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "Booking — MAY CASTING DESK" }, { name: "description", content: "Detalhes do trabalho." }] }),
   component: BookingDetail,
 });
 
@@ -38,7 +38,7 @@ function BookingDetail() {
     setSaving(true);
     const { error } = await supabase.from("bookings").update({ status, notes: notes.trim() || null }).eq("id", id);
     setSaving(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     await Promise.all([qc.invalidateQueries({ queryKey: ["booking", id] }), qc.invalidateQueries({ queryKey: ["bookings"] })]);
     toast.success("Booking atualizado.");
   }

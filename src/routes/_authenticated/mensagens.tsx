@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/_authenticated/mensagens")({
-  head: () => ({ meta: [{ title: "Mensagens — MAY CASTING DESK" }, { name: "description", content: "Biblioteca de mensagens da May Company" }] }),
+  head: () => ({ meta: [{ property: "og:title", content: "Mensagens — MAY CASTING DESK" }, { property: "og:description", content: "Biblioteca de mensagens da May Company" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "Mensagens — MAY CASTING DESK" }, { name: "description", content: "Biblioteca de mensagens da May Company" }] }),
   component: Messages,
 });
 
@@ -47,14 +47,14 @@ function Messages() {
   function resetForm() { setEditing(null); setFormOpen(false); setTitle(""); setBody(""); setFormKind("geral"); }
   function startEdit(t: Template) { setEditing(t.id); setFormOpen(true); setTitle(t.title); setBody(t.body); setFormKind(t.kind); }
   async function save() {
-    if (!title.trim() || !body.trim()) return toast.error("Preencha o título e o texto da mensagem.");
+    if (!title.trim() || !body.trim()) { toast.error("Preencha o título e o texto da mensagem."); return; }
     setSaving(true);
     const payload = { title: title.trim(), body: body.trim(), kind: formKind };
     const result = editing
       ? await supabase.from("message_templates").update(payload).eq("id", editing)
       : await supabase.from("message_templates").insert(payload);
     setSaving(false);
-    if (result.error) return toast.error(result.error.message);
+    if (result.error) { toast.error(result.error.message); return; }
     await qc.invalidateQueries({ queryKey: ["templates"] });
     toast.success(editing ? "Modelo atualizado." : "Modelo criado.");
     resetForm();
@@ -62,7 +62,7 @@ function Messages() {
   async function remove(t: Template) {
     if (!window.confirm(`Excluir o modelo "${t.title}"?`)) return;
     const { error } = await supabase.from("message_templates").delete().eq("id", t.id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     await qc.invalidateQueries({ queryKey: ["templates"] });
     toast.success("Modelo excluído.");
   }

@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Keep the pending course-enrollment schema contract separate from generated database types and reuse the generated user client; this preserves RLS and missing-table errors without changing the database.
