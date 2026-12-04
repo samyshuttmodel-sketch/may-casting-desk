@@ -138,13 +138,32 @@ function calculateAge(value: string): number | null {
   return age;
 }
 
+function getSupabaseBuildDiagnostic(): string {
+  const configuredUrl = import.meta.env["VITE_SUPABASE_URL"] ?? "";
+  const configuredKey = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ?? "";
+  let projectRef = "não identificado";
+  try {
+    projectRef = new URL(configuredUrl).hostname.split(".")[0] || projectRef;
+  } catch {
+    // Keep the diagnostic safe when the URL is missing or malformed.
+  }
+  const keyType = configuredKey.startsWith("sb_publishable_")
+    ? "sb_publishable"
+    : configuredKey.startsWith("eyJ")
+      ? "JWT legado"
+      : configuredKey
+        ? "formato desconhecido"
+        : "ausente";
+  return `Diagnóstico da compilação: projeto=${projectRef}; tipo_da_chave=${keyType}; tamanho_da_chave=${configuredKey.length}.`;
+}
+
 function getSubmissionError(error: unknown): string {
   const value = error && typeof error === "object" ? error as Record<string, unknown> : {};
   const message = typeof value.message === "string" ? value.message : error instanceof Error ? error.message : "";
   const code = typeof value.code === "string" ? value.code : "";
 
   if (/invalid api key|invalid.*apikey|api key.*invalid/i.test(message)) {
-    return "A chave pública do Supabase usada na compilação do site foi rejeitada. Confira VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY em Settings → Build → Build variables and secrets e gere um novo deploy.";
+    return `O Supabase rejeitou a chave pública enviada pelo site. ${getSupabaseBuildDiagnostic()} Confira se o projeto informado é dhiqmtkkpdgetqjjmqsh e se a chave é a publishable criada nesse mesmo projeto. Não envie a chave completa em mensagens ou capturas.`;
   }
   if (code === "PGRST205" || code === "42P01") {
     return "A tabela de inscrições não foi encontrada no banco conectado. Confirme se o site está usando o projeto Supabase da May Company.";
