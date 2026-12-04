@@ -86,6 +86,7 @@ function Gallery() {
   return (
     <>
       <PageHeader eyebrow="Banco" title="Modelos" description={`${list.length} de ${models.length} perfis`}>
+        <Button asChild variant="outline"><Link to="/modelos/portfolios">Portfólios privados</Link></Button>
         <Button asChild><Link to="/modelos/novo">Novo modelo</Link></Button>
       </PageHeader>
 

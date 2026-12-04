@@ -20,6 +20,7 @@ import { Route as AuthenticatedNotificacoesRouteImport } from './routes/_authent
 import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
 import { Route as AuthenticatedRelatoriosRouteImport } from './routes/_authenticated/relatorios'
+import { Route as PortfolioTokenRouteImport } from './routes/portfolio.$token'
 import { Route as AuthenticatedBookingsIndexRouteImport } from './routes/_authenticated/bookings.index'
 import { Route as AuthenticatedBookingsIdRouteImport } from './routes/_authenticated/bookings.$id'
 import { Route as AuthenticatedBookingsNovoRouteImport } from './routes/_authenticated/bookings.novo'
@@ -30,6 +31,7 @@ import { Route as AuthenticatedModelosIndexRouteImport } from './routes/_authent
 import { Route as AuthenticatedModelosIdRouteImport } from './routes/_authenticated/modelos.$id'
 import { Route as AuthenticatedModelosCompararRouteImport } from './routes/_authenticated/modelos.comparar'
 import { Route as AuthenticatedModelosNovoRouteImport } from './routes/_authenticated/modelos.novo'
+import { Route as AuthenticatedModelosPortfoliosRouteImport } from './routes/_authenticated/modelos.portfolios'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -85,6 +87,11 @@ const AuthenticatedRelatoriosRoute = AuthenticatedRelatoriosRouteImport.update({
   id: '/relatorios',
   path: '/relatorios',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const PortfolioTokenRoute = PortfolioTokenRouteImport.update({
+  id: '/portfolio/$token',
+  path: '/portfolio/$token',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedBookingsIndexRoute =
   AuthenticatedBookingsIndexRouteImport.update({
@@ -143,6 +150,12 @@ const AuthenticatedModelosNovoRoute =
     path: '/modelos/novo',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedModelosPortfoliosRoute =
+  AuthenticatedModelosPortfoliosRouteImport.update({
+    id: '/modelos/portfolios',
+    path: '/modelos/portfolios',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -155,6 +168,7 @@ export interface FileRoutesByFullPath {
   '/painel': typeof AuthenticatedPainelRoute
   '/perfil': typeof AuthenticatedPerfilRoute
   '/relatorios': typeof AuthenticatedRelatoriosRoute
+  '/portfolio/$token': typeof PortfolioTokenRoute
   '/bookings/$id': typeof AuthenticatedBookingsIdRoute
   '/bookings/novo': typeof AuthenticatedBookingsNovoRoute
   '/castings/$id': typeof AuthenticatedCastingsIdRoute
@@ -162,6 +176,7 @@ export interface FileRoutesByFullPath {
   '/modelos/$id': typeof AuthenticatedModelosIdRoute
   '/modelos/comparar': typeof AuthenticatedModelosCompararRoute
   '/modelos/novo': typeof AuthenticatedModelosNovoRoute
+  '/modelos/portfolios': typeof AuthenticatedModelosPortfoliosRoute
   '/bookings/': typeof AuthenticatedBookingsIndexRoute
   '/castings/': typeof AuthenticatedCastingsIndexRoute
   '/modelos/': typeof AuthenticatedModelosIndexRoute
@@ -177,6 +192,7 @@ export interface FileRoutesByTo {
   '/painel': typeof AuthenticatedPainelRoute
   '/perfil': typeof AuthenticatedPerfilRoute
   '/relatorios': typeof AuthenticatedRelatoriosRoute
+  '/portfolio/$token': typeof PortfolioTokenRoute
   '/bookings/$id': typeof AuthenticatedBookingsIdRoute
   '/bookings/novo': typeof AuthenticatedBookingsNovoRoute
   '/castings/$id': typeof AuthenticatedCastingsIdRoute
@@ -184,6 +200,7 @@ export interface FileRoutesByTo {
   '/modelos/$id': typeof AuthenticatedModelosIdRoute
   '/modelos/comparar': typeof AuthenticatedModelosCompararRoute
   '/modelos/novo': typeof AuthenticatedModelosNovoRoute
+  '/modelos/portfolios': typeof AuthenticatedModelosPortfoliosRoute
   '/bookings': typeof AuthenticatedBookingsIndexRoute
   '/castings': typeof AuthenticatedCastingsIndexRoute
   '/modelos': typeof AuthenticatedModelosIndexRoute
@@ -201,6 +218,7 @@ export interface FileRoutesById {
   '/_authenticated/painel': typeof AuthenticatedPainelRoute
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
   '/_authenticated/relatorios': typeof AuthenticatedRelatoriosRoute
+  '/portfolio/$token': typeof PortfolioTokenRoute
   '/_authenticated/bookings/$id': typeof AuthenticatedBookingsIdRoute
   '/_authenticated/bookings/novo': typeof AuthenticatedBookingsNovoRoute
   '/_authenticated/castings/$id': typeof AuthenticatedCastingsIdRoute
@@ -208,6 +226,7 @@ export interface FileRoutesById {
   '/_authenticated/modelos/$id': typeof AuthenticatedModelosIdRoute
   '/_authenticated/modelos/comparar': typeof AuthenticatedModelosCompararRoute
   '/_authenticated/modelos/novo': typeof AuthenticatedModelosNovoRoute
+  '/_authenticated/modelos/portfolios': typeof AuthenticatedModelosPortfoliosRoute
   '/_authenticated/bookings/': typeof AuthenticatedBookingsIndexRoute
   '/_authenticated/castings/': typeof AuthenticatedCastingsIndexRoute
   '/_authenticated/modelos/': typeof AuthenticatedModelosIndexRoute
@@ -225,6 +244,7 @@ export interface FileRouteTypes {
     | '/painel'
     | '/perfil'
     | '/relatorios'
+    | '/portfolio/$token'
     | '/bookings/$id'
     | '/bookings/novo'
     | '/castings/$id'
@@ -232,6 +252,7 @@ export interface FileRouteTypes {
     | '/modelos/$id'
     | '/modelos/comparar'
     | '/modelos/novo'
+    | '/modelos/portfolios'
     | '/bookings/'
     | '/castings/'
     | '/modelos/'
@@ -247,6 +268,7 @@ export interface FileRouteTypes {
     | '/painel'
     | '/perfil'
     | '/relatorios'
+    | '/portfolio/$token'
     | '/bookings/$id'
     | '/bookings/novo'
     | '/castings/$id'
@@ -254,6 +276,7 @@ export interface FileRouteTypes {
     | '/modelos/$id'
     | '/modelos/comparar'
     | '/modelos/novo'
+    | '/modelos/portfolios'
     | '/bookings'
     | '/castings'
     | '/modelos'
@@ -270,6 +293,7 @@ export interface FileRouteTypes {
     | '/_authenticated/painel'
     | '/_authenticated/perfil'
     | '/_authenticated/relatorios'
+    | '/portfolio/$token'
     | '/_authenticated/bookings/$id'
     | '/_authenticated/bookings/novo'
     | '/_authenticated/castings/$id'
@@ -277,6 +301,7 @@ export interface FileRouteTypes {
     | '/_authenticated/modelos/$id'
     | '/_authenticated/modelos/comparar'
     | '/_authenticated/modelos/novo'
+    | '/_authenticated/modelos/portfolios'
     | '/_authenticated/bookings/'
     | '/_authenticated/castings/'
     | '/_authenticated/modelos/'
@@ -287,6 +312,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   InscricaoCursosRoute: typeof InscricaoCursosRoute
+  PortfolioTokenRoute: typeof PortfolioTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -368,6 +394,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRelatoriosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/portfolio/$token': {
+      id: '/portfolio/$token'
+      path: '/portfolio/$token'
+      fullPath: '/portfolio/$token'
+      preLoaderRoute: typeof PortfolioTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/bookings/': {
       id: '/_authenticated/bookings/'
       path: '/bookings'
@@ -438,6 +471,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedModelosNovoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/modelos/portfolios': {
+      id: '/_authenticated/modelos/portfolios'
+      path: '/modelos/portfolios'
+      fullPath: '/modelos/portfolios'
+      preLoaderRoute: typeof AuthenticatedModelosPortfoliosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -456,6 +496,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedModelosIdRoute: typeof AuthenticatedModelosIdRoute
   AuthenticatedModelosCompararRoute: typeof AuthenticatedModelosCompararRoute
   AuthenticatedModelosNovoRoute: typeof AuthenticatedModelosNovoRoute
+  AuthenticatedModelosPortfoliosRoute: typeof AuthenticatedModelosPortfoliosRoute
   AuthenticatedBookingsIndexRoute: typeof AuthenticatedBookingsIndexRoute
   AuthenticatedCastingsIndexRoute: typeof AuthenticatedCastingsIndexRoute
   AuthenticatedModelosIndexRoute: typeof AuthenticatedModelosIndexRoute
@@ -476,6 +517,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedModelosIdRoute: AuthenticatedModelosIdRoute,
   AuthenticatedModelosCompararRoute: AuthenticatedModelosCompararRoute,
   AuthenticatedModelosNovoRoute: AuthenticatedModelosNovoRoute,
+  AuthenticatedModelosPortfoliosRoute: AuthenticatedModelosPortfoliosRoute,
   AuthenticatedBookingsIndexRoute: AuthenticatedBookingsIndexRoute,
   AuthenticatedCastingsIndexRoute: AuthenticatedCastingsIndexRoute,
   AuthenticatedModelosIndexRoute: AuthenticatedModelosIndexRoute,
@@ -489,6 +531,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   InscricaoCursosRoute: InscricaoCursosRoute,
+  PortfolioTokenRoute: PortfolioTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
