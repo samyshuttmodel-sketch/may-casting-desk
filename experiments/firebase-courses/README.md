@@ -1,30 +1,16 @@
-# Inscrições de cursos — experimento Firebase Emulator
+# Firebase Courses — emulator-only experiment
 
-> **Não usar em produção.** Este é um módulo isolado de experimento; não é importado pelo app nem altera sua configuração, Supabase, banco Firebase, regras ou deploy.
+**Never use this module in production.** Everything here is isolated under `experiments/firebase-courses`; it does not connect to the app or Supabase. `firebase.json` loads the local Firestore rules and pins the emulator to loopback port 8080 with demo project `demo-may-casting-desk`. Do not deploy these rules or point the experiment at a real Firebase project.
 
-## O que implementa
+## Run tests locally
 
-- Cliente JavaScript sem dependências externas, usando a REST API do Firestore Emulator no `http://127.0.0.1:8080` por padrão.
-- URL restrita a HTTP e IP literal de loopback (`127.0.0.1` ou `[::1]`), com porta explícita. Host remoto, DNS (`localhost` inclusive), outro projeto, credenciais em URL e opções de service account/admin são recusados.
-- Project ID fixo: `demo-may-casting-desk`; coleção `course_enrollments`.
-- `createEnrollment`, `listEnrollments` e `updateEnrollmentStatus`, cada um exigindo token de usuário passado pelo chamador. O módulo não emite nem armazena tokens e recusa entradas administrativas óbvias/claims administrativas detectáveis.
-- Campos alinhados ao schema existente da inscrição: `full_name`, `birth_date`, `email`, `phone`, `course_track` (`adults`/`kids_teens`), dados do responsável, `guardian_consent`, `data_consent`, `availability`, `status`, `created_at` e `updated_at`. `staff_notes` não é aceito nem enviado. Status permitidos: `pendente`, `contatado`, `matriculado`, `lista_espera`, `recusado`.
-- Validações locais de modalidade/faixa etária, responsável para menores, consentimento de dados obrigatório e início em `pendente`.
+Install dependencies in this directory, then run `npm test` (Node.js 20+ and Java required). The unit suite is offline. The rules suite starts Firestore Emulator and calls its REST API using synthetic data and unsecured fake emulator tokens; it makes no production requests.
 
-A correspondência segue as colunas e regras de validação descritas na migração `supabase/migrations/20261204000100_course_enrollments.sql` da branch base, mas **não** lê nem escreve no Supabase.
+## Rules
 
-## Limitações de segurança importantes
+- Default deny except the `course_enrollments` collection.
+- Public intake `create` accepts an exact schema, typed/limited values, `data_consent: true`, initial `status: "pendente"`, and ISO UTC timestamps. Adults must have null guardian details and false guardian consent; `kids_teens` requires guardian name/phone and true guardian consent.
+- Only staff may read/list or update, requiring both custom claims `course_staff == true` and `staff_uid == request.auth.uid`. The claim must be issued by a trusted backend; signing in alone is not authorization. Updates are limited to status and updated timestamp; deletion is always denied.
+- Public writes can be abused; no rate limiting or bot mitigation is included. Date validation checks format, not calendar validity. Treat this only as an emulator prototype, not a compliance or security certification. Before any real service, design trusted Firebase Auth/custom-claim issuance, abuse controls, privacy/retention protections, and a reviewed production deployment separately.
 
-Este código é somente uma amostra para dados fictícios no emulador. A validação do token é uma barreira contra uso acidental de credenciais administrativas, não autenticação/verificação criptográfica nem autorização. A REST API do emulador não prova que o token recebido representa um usuário legítimo. O Firebase Emulator existente pode negar todas as operações enquanto suas regras não forem configuradas; este experimento não altera nem contorna regras. Nenhuma proteção de dados em produção está implementada por este módulo.
-
-Antes de qualquer uso real, é necessário projetar e revisar regras Firestore que limitem criação/leitura/atualização por identidade e papel, configurar Firebase Auth/admin no servidor de forma segura (sem chaves no cliente), tratar consentimento e dados de menores, e executar testes de segurança. Não apontar este módulo a produção.
-
-## Testes
-
-Requer Node.js 20+ (sem instalar dependências):
-
-```sh
-node --test experiments/firebase-courses/tests/*.test.cjs
-```
-
-Os testes usam apenas `fetch` falso e tokens/dados sintéticos; não requerem nem iniciam um emulador ou acesso a banco.
+No real user data, credentials, service accounts, or deployed Firebase resources belong here.
