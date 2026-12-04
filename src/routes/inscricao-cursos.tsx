@@ -196,7 +196,20 @@ function CourseForm({ track, onSuccess }: { track: CourseTrack; onSuccess: () =>
       if (error) throw error;
       onSuccess();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Não foi possível enviar sua inscrição. Tente novamente.");
+      // Supabase/PostgREST errors are plain objects, not necessarily Error instances.
+      // Preserve their database message so a failed public submission can be diagnosed.
+      const details =
+        error && typeof error === "object" && "message" in error && typeof error.message === "string"
+          ? error.message
+          : error instanceof Error
+            ? error.message
+            : "Não foi possível enviar sua inscrição. Tente novamente.";
+      const code =
+        error && typeof error === "object" && "code" in error && typeof error.code === "string"
+          ? error.code
+          : undefined;
+      console.error("[CourseEnrollment] submission failed", { code, message: details });
+      toast.error(code ? `${details} (código: ${code})` : details);
     } finally {
       setBusy(false);
     }
