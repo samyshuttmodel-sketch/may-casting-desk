@@ -80,9 +80,13 @@ function text(value, field, min, max) {
 
 function validateEnrollment(input, now) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new TypeError('Inscrição inválida.');
+  if (typeof now !== 'function') throw new TypeError('Relógio de validação inválido.');
+  const instant = now();
+  if (!(instant instanceof Date) || !Number.isFinite(instant.getTime())) throw new TypeError('Relógio de validação inválido.');
+  const fixedNow = () => instant;
   const full_name = text(input.full_name, 'full_name', 3, 120);
   const birth_date = input.birth_date;
-  const age = ageOn(birth_date, now);
+  const age = ageOn(birth_date, fixedNow);
   const email = text(input.email, 'email', 3, 255);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new TypeError('email inválido.');
   const phone = text(input.phone, 'phone', 8, 30);
@@ -97,6 +101,8 @@ function validateEnrollment(input, now) {
     const guardianDigits = typeof input.guardian_phone === 'string' ? input.guardian_phone.replace(/\D/g, '') : '';
     if (guardianDigits.length < 8 || guardianDigits.length > 30) throw new TypeError('guardian_phone deve conter de 8 a 30 dígitos.');
     if (input.guardian_consent !== true) throw new TypeError('guardian_consent precisa ser true para menores de idade.');
+  } else if (input.guardian_consent === true || input.guardian_name != null || input.guardian_phone != null || input.guardian_relation != null) {
+    throw new TypeError('Dados e consentimento de responsável são aceitos apenas para kids_teens.');
   }
   if (input.availability != null && (typeof input.availability !== 'string' || input.availability.length > 500)) {
     throw new TypeError('availability deve ter até 500 caracteres.');
@@ -116,8 +122,8 @@ function validateEnrollment(input, now) {
     data_consent: true,
     availability: input.availability == null ? null : input.availability.trim(),
     status: 'pendente',
-    created_at: now().toISOString(),
-    updated_at: now().toISOString(),
+    created_at: instant.toISOString(),
+    updated_at: instant.toISOString(),
   };
   return record;
 }
@@ -170,11 +176,8 @@ class FirestoreCoursesEmulator {
     return parsed;
   }
 
-  async createEnrollment(input, userToken) {
-    const record = validateEnrollment(input, this.now);
-    const result = await this.request(this.documentsUrl + `/${COLLECTION}`, 'POST', userToken, encodeFirestoreFields(record));
-    const id = typeof result?.name === 'string' ? result.name.split('/').pop() : null;
-    return { id, data: record };
+  async createEnrollment() {
+    throw new Error('Escrita direta bloqueada. Inscrições de demonstração só podem passar pelo mediador local validado.');
   }
 
   async listEnrollments(userToken) {
@@ -203,4 +206,5 @@ module.exports = {
   validateEmulatorUrl,
   validateEnrollment,
   assertUserToken,
+  encodeFirestoreFields,
 };
