@@ -43,6 +43,25 @@ alter table public.course_enrollments
 
 alter table public.course_enrollments enable row level security;
 
+-- SECURITY DEFINER avoids depending on user_roles table RLS for staff checks.
+create or replace function public.is_course_enrollment_staff()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $
+  select exists (
+    select 1
+    from public.user_roles ur
+    where ur.user_id = auth.uid()
+      and ur.role::text in ('admin', 'booker')
+  );
+$;
+
+revoke all on function public.is_course_enrollment_staff() from public;
+grant execute on function public.is_course_enrollment_staff() to authenticated;
+
 drop policy if exists "Public can submit course enrollments" on public.course_enrollments;
 create policy "Public can submit course enrollments"
   on public.course_enrollments for insert to anon, authenticated
@@ -52,38 +71,17 @@ drop policy if exists "Staff can read course enrollments" on public.course_enrol
 create policy "Staff can read course enrollments"
   on public.course_enrollments for select to authenticated
   using (
-    (
-      exists (
-        select 1
-        from public.user_roles ur
-        where ur.user_id = auth.uid()
-          and ur.role::text in ('admin', 'booker')
-      )
-    )
+    public.is_course_enrollment_staff()
   );
 
 drop policy if exists "Staff can update course enrollments" on public.course_enrollments;
 create policy "Staff can update course enrollments"
   on public.course_enrollments for update to authenticated
   using (
-    (
-      exists (
-        select 1
-        from public.user_roles ur
-        where ur.user_id = auth.uid()
-          and ur.role::text in ('admin', 'booker')
-      )
-    )
+    public.is_course_enrollment_staff()
   )
   with check (
-    (
-      exists (
-        select 1
-        from public.user_roles ur
-        where ur.user_id = auth.uid()
-          and ur.role::text in ('admin', 'booker')
-      )
-    )
+    public.is_course_enrollment_staff()
   );
 
 revoke all on public.course_enrollments from public;
