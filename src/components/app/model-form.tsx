@@ -33,7 +33,10 @@ const schema = z.object({
   availability: z.string(),
   guardian_name: optStr(120), guardian_phone: optStr(20), guardian_relation: optStr(40),
   guardian_consent: z.boolean(),
+  guardian_consent_date: z.string(),
+  minor_reviewed: z.boolean(),
   data_consent: z.boolean(),
+  data_consent_date: z.string(),
 });
 
 type Props = { model: Model | null; mode: "self" | "staff"; userId?: string; onSaved: (id: string) => void };
@@ -47,7 +50,7 @@ export function ModelForm({ model, mode, userId, onSaved }: Props) {
     shoe_size: model?.shoe_size ?? "", city: model?.city ?? "", state: model?.state ?? "", instagram: model?.instagram ?? "",
     whatsapp: model?.whatsapp ?? "", bio: model?.bio ?? "", availability: model?.availability ?? "disponivel",
     guardian_name: model?.guardian_name ?? "", guardian_phone: model?.guardian_phone ?? "", guardian_relation: model?.guardian_relation ?? "",
-    guardian_consent: model?.guardian_consent ?? false, data_consent: model?.data_consent ?? false,
+    guardian_consent: model?.guardian_consent ?? false, guardian_consent_date: model?.guardian_consent_at?.slice(0, 10) ?? "", minor_reviewed: model?.minor_reviewed ?? false, data_consent: model?.data_consent ?? false, data_consent_date: model?.data_consent_at?.slice(0, 10) ?? "",
   });
   const [cats, setCats] = useState<string[]>(model?.categories ?? []);
   const [avatar, setAvatar] = useState<File | null>(null);
@@ -65,6 +68,8 @@ export function ModelForm({ model, mode, userId, onSaved }: Props) {
     if (!parsed.success) for (const i of parsed.error.issues) errs[String(i.path[0])] = i.message;
     if (cats.length === 0) errs["categories"] = "Escolha ao menos uma categoria";
     if (mode === "self" && !v.data_consent) errs["data_consent"] = "É necessário aceitar para continuar";
+    if (v.data_consent && !v.data_consent_date) errs["data_consent_date"] = "Informe a data da autorização";
+    if (mode === "staff" && minor && v.guardian_consent && !v.guardian_consent_date) errs["guardian_consent_date"] = "Informe a data da autorização do responsável";
     if (minor && mode === "self") {
       if (!v.guardian_name.trim()) errs["guardian_name"] = "Obrigatório para menores";
       if (!v.guardian_phone.trim()) errs["guardian_phone"] = "Obrigatório para menores";
@@ -78,7 +83,10 @@ export function ModelForm({ model, mode, userId, onSaved }: Props) {
     }
     setBusy(true);
     try {
-      const payload = { ...parsed.data, categories: cats, ...(minor ? {} : { guardian_name: null, guardian_phone: null, guardian_relation: null, guardian_consent: false }) };
+      const consentDate = v.data_consent_date;
+      const guardianDate = v.guardian_consent_date;
+      const { guardian_consent_date: _guardianConsentDate, data_consent_date: _dataConsentDate, ...modelFields } = parsed.data;
+      const payload = { ...modelFields, categories: cats, data_consent_at: v.data_consent && consentDate ? `${consentDate}T12:00:00.000Z` : null, guardian_consent_at: minor && v.guardian_consent && guardianDate ? `${guardianDate}T12:00:00.000Z` : null, ...(mode === "staff" ? { minor_reviewed: minor ? v.minor_reviewed : false } : {}), ...(minor ? {} : { guardian_name: null, guardian_phone: null, guardian_relation: null, guardian_consent: false, guardian_consent_at: null }) };
       let id = model?.id;
       if (id) {
         const { error } = await supabase.from("models").update(payload).eq("id", id);
