@@ -1,17 +1,25 @@
 # Firebase Courses — emulator-only experiment
 
-**Never use this module in production.** Everything here is isolated under `experiments/firebase-courses`; it does not connect to the app or Supabase. `firebase.json` loads the local Firestore rules and pins the emulator to loopback port 8080 with demo project `demo-may-casting-desk`. Do not deploy these rules or point the experiment at a real Firebase project.
+**Never use this module in production.** All files stay under `experiments/firebase-courses`; the experiment is not connected to the app or to Supabase. `firebase.json` pins the Firestore Emulator to loopback port 8080 and the demo project `demo-may-casting-desk`. No deploy command is included. Never deploy these rules or point this experiment at a real Firebase project.
+
+## Security model in this demo
+
+- Firestore Rules **deny every direct create** in `course_enrollments`, for anonymous users and even for synthetic staff claims. Firestore Rules cannot safely establish actual calendar validity or compute an age boundary; this project does not claim otherwise.
+- Demo enrollment goes through `enrollment-mediator.cjs`, an HTTP server bound only to `127.0.0.1:8090`. It hard-pins writes to the local emulator at `127.0.0.1:8080`, refuses redirects, requires the exact demo environment, refuses credential environment variables, and validates an allowlisted request schema, real `YYYY-MM-DD` dates, adult age (18+), youth age (5–17), `data_consent === true`, and required guardian fields plus `guardian_consent === true` for youth. It sets status/timestamps itself. The UI's own validation is only for feedback; bypassing it does not bypass the mediator.
+- The mediator uses the Firestore Emulator's special local-only `Bearer owner` bypass internally to persist after server-side validation. This is not a real Firebase credential and is never accepted from the caller. Emulator owner-mode can bypass rules by design; do not expose it or use it with a real service. Rules tests use owner mode only to seed synthetic records for staff read/update assertions.
+- Consent is only a required boolean assertion in this prototype. It does **not** verify a guardian's identity, authority, signature, or actual informed consent. The test fixtures use fictitious values only.
+- Read/list/update still require the `course_staff` custom claim bound to the authenticated UID; deletes and all direct creates are denied. Tokens in tests are synthetic emulator tokens, not verified production identities or a model for issuing real claims.
+
+## Prototype anti-abuse controls and limits
+
+The mediator has an in-memory fixed-window limiter (default: 5 requests per 60 seconds per actual loopback socket peer), ignores forwarded-IP headers, caps request bodies at 16 KiB, and caps limiter keys at 10,000. The synchronous Map update is concurrency-tested in one Node process. This is a **single-instance prototype only**: counters reset on restart, do not coordinate between processes/hosts, and do not prevent local resource exhaustion or abuse against a public service. Loopback restriction means it is not a public service. Do not describe this as production rate limiting or bot protection.
 
 ## Run tests locally
 
-Install dependencies in this directory, then run `npm test` (Node.js 20+ and Java required). The unit suite is offline. The rules suite starts Firestore Emulator and calls its REST API using synthetic data and unsecured fake emulator tokens; it makes no production requests.
+Requirements: Node.js 20+, npm, and Java for the Firestore Emulator. Install the experiment's dev dependency in this directory, then run `npm test`. `npm run test:unit` is offline; `npm run test:rules` starts only the Firestore Emulator and exercises its REST rules endpoint directly with synthetic input. Unit tests cover invalid dates, underage adults, out-of-range youth, guardian/data consent, injected fields, direct-rule bypass attempts, unauthorized staff operations, mediator authorization errors, request limits, and concurrent limiter use.
 
-## Rules and client
+To try the local intake path, start only the Firestore Emulator from this directory using the demo project, then run `npm run start:demo` in another terminal. The intake client posts only to the fixed loopback mediator URL. The mediator exits unless the exact emulator/project environment is present.
 
-- Default deny except the `course_enrollments` collection.
-- Public intake `create` accepts an exact schema, typed/limited values, `data_consent: true`, initial `status: "pendente"`, and ISO UTC timestamps. Adults must have null guardian details and false guardian consent; `kids_teens` requires guardian name/phone and true guardian consent.
-- `public-enrollment-client.cjs` submits to the fixed local demo endpoint without an Authorization header. This is for the public intake path only; it is not integrated into the app. The existing client handles staff operations.
-- Only staff may read/list or update, requiring both custom claims `course_staff == true` and `staff_uid == request.auth.uid`. The claim must be issued by a trusted backend; signing in alone is not authorization. Updates are limited to status and updated timestamp; deletion is always denied.
-- Public writes can be abused; no rate limiting or bot mitigation is included. Date validation checks format, not calendar validity. Treat this only as an emulator prototype, not a compliance or security certification. Before any real service, design trusted Firebase Auth/custom-claim issuance, abuse controls, privacy/retention protections, and a reviewed production deployment separately.
+## Explicit exclusions
 
-No real user data, credentials, service accounts, or deployed Firebase resources belong here.
+No real Firebase/Supabase integration, authentication/claim issuer, service account, credential, real user data, production data store, paid server, deploy, or production security certification is part of this experiment. A boolean cannot prove who gave consent. Any real deployment requires a separate reviewed architecture for identity, trusted claim issuance, consent evidence, privacy/retention, distributed abuse controls, monitoring, and operational security.
