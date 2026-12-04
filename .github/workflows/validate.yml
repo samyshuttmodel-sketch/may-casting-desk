@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, feature/bookings]
+    branches: [main, feature/bookings, feat/private-model-portfolios]
 
 permissions:
   contents: read
@@ -22,7 +22,7 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund --legacy-peer-deps
       - name: Format TypeScript source for lint validation
-        run: npx prettier --write "src/**/*.{ts,tsx}"
+        run: npx prettier --write "src/**/*.{ts,tsx}" "supabase/functions/**/*.ts"
       - name: Run lint
         run: npm run lint
       - name: Run tests
