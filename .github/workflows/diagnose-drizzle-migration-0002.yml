@@ -1,0 +1,64 @@
+name: Diagnose Drizzle migration 0002 (rollback only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type DIAGNOSE to run a rollback-only check of migration 0002"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-migration-diagnostics
+  cancel-in-progress: false
+
+jobs:
+  diagnose-migration:
+    if: ${{ inputs.confirm == 'DIAGNOSE' }}
+    runs-on: ubuntu-latest
+    env:
+      LOVABLE_DB_MIGRATION_URL: ${{ secrets.LOVABLE_DB_MIGRATION_URL }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify connection secret exists
+        shell: bash
+        run: |
+          test -n "$LOVABLE_DB_MIGRATION_URL" || { echo "::error::Missing LOVABLE_DB_MIGRATION_URL repository secret."; exit 1; }
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Read-only database preflight
+        shell: bash
+        run: |
+          psql "$LOVABLE_DB_MIGRATION_URL" --no-psqlrc --set=ON_ERROR_STOP=1 --tuples-only --no-align --command="
+            SELECT 'database=' || current_database();
+            SELECT 'user=' || current_user;
+            SELECT 'server=' || version();
+            SELECT 'public_schema_usage=' || has_schema_privilege(current_user, 'public', 'USAGE');
+            SELECT 'public_schema_create=' || has_schema_privilege(current_user, 'public', 'CREATE');
+            SELECT 'course_enrollments_before=' || coalesce(to_regclass('public.course_enrollments')::text, 'absent');
+            SELECT 'drizzle_history=' || coalesce((SELECT string_agg(id::text || ':' || created_at::text, ', ' ORDER BY id) FROM drizzle.__drizzle_migrations), 'empty');
+          "
+
+      - name: Dry-run migration 0002 inside transaction and roll back
+        shell: bash
+        run: |
+          echo "Starting rollback-only execution of drizzle/migrations/0002_course_enrollments.sql"
+          psql "$LOVABLE_DB_MIGRATION_URL" --no-psqlrc --set=ON_ERROR_STOP=1 --echo-errors --command="BEGIN;" --file="drizzle/migrations/0002_course_enrollments.sql" --command="ROLLBACK;"
+          echo "Rollback-only diagnostic completed. Migration changes were not committed."
+
+      - name: Verify no migration changes persisted
+        shell: bash
+        run: |
+          psql "$LOVABLE_DB_MIGRATION_URL" --no-psqlrc --set=ON_ERROR_STOP=1 --tuples-only --no-align --command="
+            SELECT 'course_enrollments_after=' || coalesce(to_regclass('public.course_enrollments')::text, 'absent');
+            SELECT 'drizzle_history_after=' || coalesce((SELECT string_agg(id::text || ':' || created_at::text, ', ' ORDER BY id) FROM drizzle.__drizzle_migrations), 'empty');
+          "
