@@ -43,25 +43,8 @@ alter table public.course_enrollments
 
 alter table public.course_enrollments enable row level security;
 
--- SECURITY DEFINER avoids depending on user_roles table RLS for staff checks.
-create or replace function public.is_course_enrollment_staff()
-returns boolean
-language sql
-stable
-security definer
-set search_path = public
-as $
-  select exists (
-    select 1
-    from public.user_roles ur
-    where ur.user_id = auth.uid()
-      and ur.role::text in ('admin', 'booker')
-  );
-$;
-
-revoke all on function public.is_course_enrollment_staff() from public;
-grant execute on function public.is_course_enrollment_staff() to authenticated;
-
+-- Reuse the staff authorization helper created by the core schema migration.
+-- This avoids duplicating role types or creating a second authorization path.
 drop policy if exists "Public can submit course enrollments" on public.course_enrollments;
 create policy "Public can submit course enrollments"
   on public.course_enrollments for insert to anon, authenticated
@@ -70,19 +53,13 @@ create policy "Public can submit course enrollments"
 drop policy if exists "Staff can read course enrollments" on public.course_enrollments;
 create policy "Staff can read course enrollments"
   on public.course_enrollments for select to authenticated
-  using (
-    public.is_course_enrollment_staff()
-  );
+  using (public.is_staff(auth.uid()));
 
 drop policy if exists "Staff can update course enrollments" on public.course_enrollments;
 create policy "Staff can update course enrollments"
   on public.course_enrollments for update to authenticated
-  using (
-    public.is_course_enrollment_staff()
-  )
-  with check (
-    public.is_course_enrollment_staff()
-  );
+  using (public.is_staff(auth.uid()))
+  with check (public.is_staff(auth.uid()));
 
 revoke all on public.course_enrollments from public;
 grant insert on public.course_enrollments to anon, authenticated;
