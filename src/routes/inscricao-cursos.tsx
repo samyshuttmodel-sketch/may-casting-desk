@@ -37,7 +37,7 @@ const courses = [
   },
   {
     track: "kids_teens" as const,
-    title: "Modelo Kids & Teens",
+    title: "Model Kit Team",
     audience: "De 5 a 17 anos",
     description:
       "Formação para crianças e adolescentes com atividades de passarela, expressão e desenvolvimento de repertório para trabalhos de moda e publicidade, respeitando cada faixa etária.",
@@ -48,7 +48,7 @@ const courses = [
       "Desenvolvimento de confiança diante das câmeras",
     ],
     icon: Users,
-    button: "Inscrever-se no curso Kids & Teens",
+    button: "Inscrever-se no Model Kit Team",
   },
 ];
 
@@ -166,7 +166,7 @@ function CourseForm({ track, onSuccess }: { track: CourseTrack; onSuccess: () =>
       return;
     }
     if (age === null || age < 5 || age > 110 || (isKids ? age >= 18 : age < 18)) {
-      toast.error(isKids ? "O curso Kids & Teens atende pessoas de 5 a 17 anos." : "O curso internacional é destinado a pessoas com 18 anos ou mais.");
+      toast.error(isKids ? "O Model Kit Team atende pessoas de 5 a 17 anos." : "O curso internacional é destinado a pessoas com 18 anos ou mais.");
       return;
     }
     if (minor && (!guardianName.trim() || guardianPhone.replace(/\D/g, "").length < 8 || !guardianConsent)) {
@@ -237,7 +237,7 @@ function CourseForm({ track, onSuccess }: { track: CourseTrack; onSuccess: () =>
       </label>
       <Button type="submit" className="w-full sm:w-auto" disabled={busy}>{busy ? "Enviando…" : "Enviar inscrição"}</Button>
       <p className="text-xs text-muted-foreground">
-        O envio não garante matrícula nem reserva de vaga. {isKids ? "Para menores, a inscrição depende da autorização do responsável legal." : "A equipe entrará em contato para informar as próximas etapas."}
+        O envio não garante matrícula nem reserva de vaga. {isKids ? "Para menores do Model Kit Team, a inscrição depende da autorização do responsável legal." : "A equipe entrará em contato para informar as próximas etapas."}
       </p>
     </form>
   );
