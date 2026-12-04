@@ -78,40 +78,31 @@ test('rejeita credenciais administrativas óbvias e exige token fornecido', asyn
   await assert.rejects(client.listEnrollments(`x.${payload}.y`), /claims administrativos/);
 });
 
-test('executa POST, GET e PATCH no fake HTTP com token de usuário', async () => {
+test('bloqueia escrita direta e mantém operações staff no fake HTTP', async () => {
   const calls = [];
   const fetchImpl = async (url, init) => {
     calls.push({ url: new URL(url), init });
-    if (init.method === 'POST') return fakeResponse({ name: `projects/${PROJECT_ID}/databases/(default)/documents/course_enrollments/doc-falso-1` }, 200);
     if (init.method === 'GET') return fakeResponse({ documents: [{ name: 'doc-falso-1' }] });
     if (init.method === 'PATCH') return fakeResponse({ name: 'doc-falso-1', fields: { status: { stringValue: 'contatado' } } });
     return fakeResponse({ error: 'unexpected method' }, 405);
   };
   const client = new FirestoreCoursesEmulator({ fetchImpl, now: fixedNow });
-  const created = await client.createEnrollment(adultEnrollment(), 'token-usuario-ficticio');
-  assert.equal(created.id, 'doc-falso-1');
-  assert.equal(created.data.status, 'pendente');
+  await assert.rejects(client.createEnrollment(adultEnrollment(), 'token-usuario-ficticio'), /Escrita direta bloqueada/);
   const listed = await client.listEnrollments('token-usuario-ficticio');
   assert.equal(listed.length, 1);
   const updated = await client.updateEnrollmentStatus('doc-falso-1', 'contatado', 'token-usuario-ficticio');
   assert.equal(updated.fields.status.stringValue, 'contatado');
 
-  assert.deepEqual(calls.map(({ init }) => init.method), ['POST', 'GET', 'PATCH']);
+  assert.deepEqual(calls.map(({ init }) => init.method), ['GET', 'PATCH']);
   for (const call of calls) {
     assert.equal(call.url.hostname, '127.0.0.1');
     assert.equal(call.url.port, '8080');
-    assert.match(call.url.pathname, new RegExp(`/v1/projects/${PROJECT_ID}/databases/\\(default\\)/documents/course_enrollments`));
     assert.equal(call.init.headers.Authorization, 'Bearer token-usuario-ficticio');
     assert.equal(call.init.redirect, 'error');
   }
-  const posted = JSON.parse(calls[0].init.body).fields;
-  assert.equal(posted.full_name.stringValue, 'Pessoa de Teste');
-  assert.equal(posted.data_consent.booleanValue, true);
-  assert.equal(posted.status.stringValue, 'pendente');
-  assert.equal(posted.staff_notes, undefined);
-  assert.equal(calls[1].url.pathname.endsWith('/course_enrollments'), true);
-  assert.equal(calls[2].url.searchParams.getAll('updateMask.fieldPaths').join(','), 'status,updated_at');
-  assert.equal(JSON.parse(calls[2].init.body).fields.status.stringValue, 'contatado');
+  assert.equal(calls[0].url.pathname.endsWith('/course_enrollments'), true);
+  assert.equal(calls[1].url.searchParams.getAll('updateMask.fieldPaths').join(','), 'status,updated_at');
+  assert.equal(JSON.parse(calls[1].init.body).fields.status.stringValue, 'contatado');
 });
 
 test('status e IDs são validados antes de qualquer HTTP', async () => {
