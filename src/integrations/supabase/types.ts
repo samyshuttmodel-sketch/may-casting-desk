@@ -47,8 +47,9 @@ export type Database = {
           work_date: string | null
           work_time: string | null
         }
+        ComputedFields: never
         Insert: {
-          agency_amount?: number | null
+          agency_amount?: never
           arrival_time?: string | null
           beauty?: string | null
           brand?: string | null
@@ -65,7 +66,7 @@ export type Database = {
           id?: string
           location?: string | null
           model_id: string
-          model_net?: number | null
+          model_net?: never
           notes?: string | null
           participant_id?: string | null
           payment_due?: string | null
@@ -80,7 +81,7 @@ export type Database = {
           work_time?: string | null
         }
         Update: {
-          agency_amount?: number | null
+          agency_amount?: never
           arrival_time?: string | null
           beauty?: string | null
           brand?: string | null
@@ -97,7 +98,7 @@ export type Database = {
           id?: string
           location?: string | null
           model_id?: string
-          model_net?: number | null
+          model_net?: never
           notes?: string | null
           participant_id?: string | null
           payment_due?: string | null
@@ -150,6 +151,7 @@ export type Database = {
           status: Database["public"]["Enums"]["participation_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           availability_note?: string | null
           casting_id: string
@@ -228,6 +230,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           age_max?: number | null
           age_min?: number | null
@@ -302,6 +305,7 @@ export type Database = {
           kind: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -328,6 +332,7 @@ export type Database = {
           path: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -362,6 +367,7 @@ export type Database = {
           model_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           model_id: string
@@ -390,6 +396,7 @@ export type Database = {
           model_id: string
           path: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -407,6 +414,82 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "model_media_model_id_fkey"
+            columns: ["model_id"]
+            isOneToOne: false
+            referencedRelation: "models"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      model_portfolio_share_media: {
+        Row: {
+          media_id: string
+          share_id: string
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          media_id: string
+          share_id: string
+          sort_order?: number
+        }
+        Update: {
+          media_id?: string
+          share_id?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "model_portfolio_share_media_media_id_fkey"
+            columns: ["media_id"]
+            isOneToOne: false
+            referencedRelation: "model_media"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "model_portfolio_share_media_share_id_fkey"
+            columns: ["share_id"]
+            isOneToOne: false
+            referencedRelation: "model_portfolio_shares"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      model_portfolio_shares: {
+        Row: {
+          created_at: string
+          created_by: string
+          expires_at: string | null
+          id: string
+          model_id: string
+          revoked_at: string | null
+          token_hash: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          expires_at?: string | null
+          id?: string
+          model_id: string
+          revoked_at?: string | null
+          token_hash: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          expires_at?: string | null
+          id?: string
+          model_id?: string
+          revoked_at?: string | null
+          token_hash?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "model_portfolio_shares_model_id_fkey"
             columns: ["model_id"]
             isOneToOne: false
             referencedRelation: "models"
@@ -450,6 +533,7 @@ export type Database = {
           waist_cm: number | null
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           artistic_name?: string | null
           availability?: string
@@ -519,63 +603,6 @@ export type Database = {
           user_id?: string | null
           waist_cm?: number | null
           whatsapp?: string | null
-        }
-        Relationships: []
-      }
-      course_enrollments: {
-        Row: {
-          availability: string | null
-          birth_date: string
-          course_track: string
-          created_at: string
-          data_consent: boolean
-          email: string
-          full_name: string
-          guardian_consent: boolean
-          guardian_name: string | null
-          guardian_phone: string | null
-          guardian_relation: string | null
-          id: string
-          phone: string
-          staff_notes: string | null
-          status: string
-          updated_at: string
-        }
-        Insert: {
-          availability?: string | null
-          birth_date: string
-          course_track: string
-          created_at?: string
-          data_consent?: boolean
-          email: string
-          full_name: string
-          guardian_consent?: boolean
-          guardian_name?: string | null
-          guardian_phone?: string | null
-          guardian_relation?: string | null
-          id?: string
-          phone: string
-          staff_notes?: string | null
-          status?: string
-          updated_at?: string
-        }
-        Update: {
-          availability?: string | null
-          birth_date?: string
-          course_track?: string
-          created_at?: string
-          data_consent?: boolean
-          email?: string
-          full_name?: string
-          guardian_consent?: boolean
-          guardian_name?: string | null
-          guardian_phone?: string | null
-          guardian_relation?: string | null
-          id?: string
-          phone?: string
-          staff_notes?: string | null
-          status?: string
-          updated_at?: string
         }
         Relationships: []
       }
@@ -592,6 +619,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           booking_id?: string | null
@@ -639,6 +667,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -668,9 +697,9 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
-      my_casting_ids: { Args: never; Returns: string[] }
-      my_model_approved: { Args: never; Returns: boolean }
-      my_model_id: { Args: never; Returns: string }
+      my_casting_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
+      my_model_approved: { Args: Record<PropertyKey, never>; Returns: boolean }
+      my_model_id: { Args: Record<PropertyKey, never>; Returns: string }
       notify_model: {
         Args: {
           _body: string
