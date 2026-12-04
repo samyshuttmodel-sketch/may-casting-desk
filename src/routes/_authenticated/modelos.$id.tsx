@@ -74,7 +74,7 @@ function Ficha() {
                 {row("Altura", m.height_cm && `${m.height_cm} cm`)}{row("Busto", m.bust_cm && `${m.bust_cm} cm`)}
                 {row("Cintura", m.waist_cm && `${m.waist_cm} cm`)}{row("Quadril", m.hips_cm && `${m.hips_cm} cm`)}
                 {row("Manequim", m.dress_size)}{row("Calçado", m.shoe_size)}
-                {row("Consentimento LGPD", m.data_consent ? "Sim" : "Não")}
+                {row("Consentimento LGPD", m.data_consent ? `Sim, em ${fmtDate(m.data_consent_at)}` : "Não")}
                 {isMinor(m.birth_date) && <>{row("Responsável", m.guardian_name && `${m.guardian_name} (${m.guardian_relation ?? "—"})`)}{row("Tel. responsável", m.guardian_phone)}{row("Consentimento", m.guardian_consent ? `Sim, em ${fmtDate(m.guardian_consent_at)}` : "Não")}</>}
               </div>
             </div>
