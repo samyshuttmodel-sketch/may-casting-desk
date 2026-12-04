@@ -16,19 +16,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: bun install --frozen-lockfile
       - name: Lint
-        run: npm run lint
+        run: bun run lint
       - name: Unit tests
         shell: bash
         run: |
           if find src -type f \( -name '*.test.*' -o -name '*.spec.*' \) | grep -q .; then
-            npm test
+            bun run test
           else
             echo "No unit test files found; test step skipped."
           fi
@@ -36,4 +34,4 @@ jobs:
         env:
           VITE_SUPABASE_URL: https://example.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: ci-placeholder-not-a-secret
-        run: npm run build
+        run: bun run build
