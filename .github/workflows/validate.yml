@@ -15,17 +15,15 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
       - name: Install dependencies
-        run: npm install --no-audit --no-fund --legacy-peer-deps
+        run: bun install --frozen-lockfile
       - name: Format TypeScript source for lint validation
-        run: npx prettier --write "src/**/*.{ts,tsx}" "supabase/functions/**/*.ts"
+        run: bunx prettier --write "src/**/*.{ts,tsx}" "supabase/functions/**/*.ts"
       - name: Run lint
-        run: npm run lint
+        run: bun run lint
       - name: Run tests
-        run: npm test
+        run: bun run test
       - name: Build application
-        run: npm run build
+        run: bun run build
