@@ -143,7 +143,7 @@ export function ModelForm({ model, mode, userId, onSaved }: Props) {
             <Field label="Telefone do responsável" error={errors["guardian_phone"]}><Input value={v.guardian_phone} onChange={set("guardian_phone")} /></Field>
           </div>
           <label className="flex items-start gap-2 text-sm">
-            <input type="checkbox" className="mt-1" checked={v.guardian_consent} onChange={(e) => setV((p) => ({ ...p, guardian_consent: e.target.checked }))} />
+            <input type="checkbox" className="mt-1" checked={v.guardian_consent} onChange={(e) => setV((p) => ({ ...p, guardian_consent: e.target.checked, guardian_consent_date: e.target.checked ? (p.guardian_consent_date || new Date().toISOString().slice(0, 10)) : "" }))} />
             <span>Declaro que sou o responsável legal e autorizo o cadastro e o tratamento dos dados deste menor pela May Company.</span>
           </label>
           {errors["guardian_consent"] && <p className="text-xs text-destructive">{errors["guardian_consent"]}</p>}
@@ -198,7 +198,7 @@ export function ModelForm({ model, mode, userId, onSaved }: Props) {
 
       {mode === "self" && (
         <label className="flex items-start gap-2 text-sm">
-          <input type="checkbox" className="mt-1" checked={v.data_consent} onChange={(e) => setV((p) => ({ ...p, data_consent: e.target.checked }))} />
+          <input type="checkbox" className="mt-1" checked={v.data_consent} onChange={(e) => setV((p) => ({ ...p, data_consent: e.target.checked, data_consent_date: e.target.checked ? (p.data_consent_date || new Date().toISOString().slice(0, 10)) : "" }))} />
           <span>Autorizo a May Company a armazenar e usar meus dados e materiais para fins de casting e agenciamento, conforme a LGPD. Documentos pessoais ficam privados e só a equipe autorizada pode acessá-los.</span>
         </label>
       )}
