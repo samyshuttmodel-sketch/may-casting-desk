@@ -34,7 +34,6 @@ const schema = z.object({
   guardian_name: optStr(120), guardian_phone: optStr(20), guardian_relation: optStr(40),
   guardian_consent: z.boolean(),
   guardian_consent_date: z.string(),
-  minor_reviewed: z.boolean(),
   data_consent: z.boolean(),
   data_consent_date: z.string(),
 });
@@ -150,11 +149,13 @@ export function ModelForm({ model, mode, userId, onSaved }: Props) {
             <Field label="Parentesco"><Input value={v.guardian_relation} onChange={set("guardian_relation")} /></Field>
             <Field label="Telefone do responsável" error={errors["guardian_phone"]}><Input value={v.guardian_phone} onChange={set("guardian_phone")} /></Field>
           </div>
-          <label className="flex items-start gap-2 text-sm">
-            <input type="checkbox" className="mt-1" checked={v.guardian_consent} onChange={(e) => setV((p) => ({ ...p, guardian_consent: e.target.checked, guardian_consent_date: e.target.checked ? (p.guardian_consent_date || new Date().toISOString().slice(0, 10)) : "" }))} />
-            <span>Declaro que sou o responsável legal e autorizo o cadastro e o tratamento dos dados deste menor pela May Company.</span>
-          </label>
-          {errors["guardian_consent"] && <p className="text-xs text-destructive">{errors["guardian_consent"]}</p>}
+          {mode === "self" && <>
+            <label className="flex items-start gap-2 text-sm">
+              <input type="checkbox" className="mt-1" checked={v.guardian_consent} onChange={(e) => setV((p) => ({ ...p, guardian_consent: e.target.checked, guardian_consent_date: e.target.checked ? (p.guardian_consent_date || new Date().toISOString().slice(0, 10)) : "" }))} />
+              <span>Declaro que sou o responsável legal e autorizo o cadastro e o tratamento dos dados deste menor pela May Company.</span>
+            </label>
+            {errors["guardian_consent"] && <p className="text-xs text-destructive">{errors["guardian_consent"]}</p>}
+          </>}
         </section>
       )}
 
