@@ -25,5 +25,47 @@ jobs:
         run: bun run lint
       - name: Run tests
         run: bun run test
+      - name: Verify production Supabase client configuration
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from "node:fs";
+          const entries = Object.fromEntries(
+            readFileSync(".env", "utf8")
+              .split(/\r?\n/)
+              .filter((line) => line.trim() && !line.trim().startsWith("#"))
+              .map((line) => {
+                const index = line.indexOf("=");
+                if (index < 0) return [line.trim(), ""];
+                return [
+                  line.slice(0, index).trim(),
+                  line.slice(index + 1).trim().replace(/^["']|["']$/g, ""),
+                ];
+              }),
+          );
+          const expectedUrl = "https://dhiqmtkkpdgetqjjmqsh.supabase.co";
+          const expectedProject = "dhiqmtkkpdgetqjjmqsh";
+          const publicKey = entries.VITE_SUPABASE_PUBLISHABLE_KEY;
+          const failures = [];
+          for (const key of ["SUPABASE_URL", "VITE_SUPABASE_URL"]) {
+            if (entries[key] !== expectedUrl) failures.push(key + " must target the May Company Supabase project");
+          }
+          for (const key of ["SUPABASE_PROJECT_ID", "VITE_SUPABASE_PROJECT_ID"]) {
+            if (entries[key] !== expectedProject) failures.push(key + " must match the May Company project ID");
+          }
+          if (!publicKey?.startsWith("sb_publishable_")) failures.push("VITE_SUPABASE_PUBLISHABLE_KEY must be a publishable key");
+          if (entries.SUPABASE_PUBLISHABLE_KEY !== publicKey) failures.push("Server and browser publishable keys must match");
+          if (Object.entries(entries).some(([key, value]) => /SERVICE_ROLE|SECRET/i.test(key) && value)) {
+            failures.push("Private Supabase credentials must not be stored in the committed .env file");
+          }
+          if (Object.values(entries).some((value) => value.startsWith("sb_secret_"))) {
+            failures.push("A Supabase secret key must never be committed to .env");
+          }
+          if (failures.length) {
+            for (const failure of failures) console.error("::error::" + failure);
+            process.exit(1);
+          }
+          console.log("Supabase project ID, URL and publishable-key configuration verified.");
+          NODE
       - name: Build application
         run: bun run build
