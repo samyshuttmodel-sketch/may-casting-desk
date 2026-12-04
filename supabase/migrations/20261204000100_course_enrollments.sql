@@ -1,4 +1,5 @@
 -- Course applications: public intake, staff-only review.
+-- The core schema (including app_role, user_roles and is_staff) must be installed first.
 create extension if not exists pgcrypto;
 
 create table if not exists public.course_enrollments (
@@ -15,7 +16,9 @@ create table if not exists public.course_enrollments (
   data_consent boolean not null default false check (data_consent = true),
   availability text check (availability is null or char_length(availability) <= 500),
   status text not null default 'pendente',
+  staff_notes text,
   created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
   constraint course_enrollments_age_track_check check (
     (course_track = 'adults' and birth_date <= (current_date - interval '18 years')::date)
     or
@@ -29,28 +32,79 @@ create table if not exists public.course_enrollments (
   )
 );
 
+-- Complete columns when this table was partially created by an earlier attempt.
+alter table public.course_enrollments
+  add column if not exists staff_notes text;
+alter table public.course_enrollments
+  add column if not exists updated_at timestamptz not null default now();
+
 create index if not exists course_enrollments_created_at_idx
   on public.course_enrollments (created_at desc);
 create index if not exists course_enrollments_track_status_idx
   on public.course_enrollments (course_track, status);
 
--- Keep status values aligned with the staff dashboard.
 alter table public.course_enrollments
   drop constraint if exists course_enrollments_status_check;
 alter table public.course_enrollments
   add constraint course_enrollments_status_check
   check (status in ('pendente', 'contatado', 'matriculado', 'lista_espera', 'recusado'));
 
+-- Enforce age, guardian and consent rules on new submissions.
+create or replace function public.validate_course_enrollment()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+declare
+  age_years integer;
+begin
+  age_years := date_part('year', age(current_date, new.birth_date))::integer;
+
+  if new.course_track = 'kids_teens' then
+    if age_years < 5 or age_years >= 18 then
+      raise exception 'A turma infantojuvenil atende pessoas de 5 a 17 anos.';
+    end if;
+    if coalesce(length(trim(new.guardian_name)), 0) < 3
+      or coalesce(length(regexp_replace(coalesce(new.guardian_phone, ''), '[^0-9]', '', 'g')), 0) < 8
+      or not new.guardian_consent then
+      raise exception 'Dados e autorização do responsável legal são obrigatórios.';
+    end if;
+  elsif new.course_track = 'adults' then
+    if age_years < 18 then
+      raise exception 'O curso adulto exige idade mínima de 18 anos.';
+    end if;
+  else
+    raise exception 'Modalidade de curso inválida.';
+  end if;
+
+  if not new.data_consent then
+    raise exception 'O consentimento para tratamento dos dados é obrigatório.';
+  end if;
+  if new.status <> 'pendente' then
+    raise exception 'Novas inscrições devem iniciar com status pendente.';
+  end if;
+  if new.staff_notes is not null then
+    raise exception 'O campo interno da equipe não pode ser preenchido no formulário público.';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists course_enrollment_validate on public.course_enrollments;
+create trigger course_enrollment_validate
+before insert on public.course_enrollments
+for each row execute function public.validate_course_enrollment();
+
 alter table public.course_enrollments enable row level security;
 
--- Reuse the staff authorization helper created by the core schema migration.
--- This avoids duplicating role types or creating a second authorization path.
 drop policy if exists "Public can submit course enrollments" on public.course_enrollments;
+drop policy if exists "Public can submit course enrollment" on public.course_enrollments;
 create policy "Public can submit course enrollments"
   on public.course_enrollments for insert to anon, authenticated
-  with check (data_consent = true and status = 'pendente');
+  with check (data_consent = true and status = 'pendente' and staff_notes is null);
 
 drop policy if exists "Staff can read course enrollments" on public.course_enrollments;
+drop policy if exists "Staff can review course enrollments" on public.course_enrollments;
 create policy "Staff can read course enrollments"
   on public.course_enrollments for select to authenticated
   using (public.is_staff(auth.uid()));
