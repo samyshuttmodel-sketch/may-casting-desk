@@ -2,8 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 
-// Pending schema contract only: the connected database does not yet have this table.
-// This declaration neither creates the table nor grants access.
+// Type contract for the course_enrollments table created by the Supabase migration.
+// Public submissions are insert-only; staff review is protected by database RLS.
 type EnrollmentInsert = {
   full_name: string;
   birth_date: string;
