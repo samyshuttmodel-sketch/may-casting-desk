@@ -204,6 +204,33 @@ export function ModelForm({ model, mode, userId, onSaved }: Props) {
         <Field label="Sobre (opcional)"><Textarea rows={3} value={v.bio} onChange={set("bio")} /></Field>
       </section>
 
+      {mode === "staff" && (
+        <section className="space-y-4 border border-border p-5">
+          <p className="eyebrow">Autorizações e consentimentos — uso interno</p>
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" className="mt-1" checked={v.data_consent} onChange={(e) => setV((p) => ({ ...p, data_consent: e.target.checked, data_consent_date: e.target.checked ? p.data_consent_date : "" }))} />
+            <span>Autorização de uso de dados e materiais recebida e conferida pela equipe.</span>
+          </label>
+          <Field label="Data da autorização LGPD" error={errors["data_consent_date"]}>
+            <Input type="date" value={v.data_consent_date} onChange={set("data_consent_date")} disabled={!v.data_consent} />
+          </Field>
+          {minor && <>
+            <label className="flex items-start gap-2 text-sm">
+              <input type="checkbox" className="mt-1" checked={v.guardian_consent} onChange={(e) => setV((p) => ({ ...p, guardian_consent: e.target.checked, guardian_consent_date: e.target.checked ? p.guardian_consent_date : "" }))} />
+              <span>Autorização do responsável legal recebida e conferida.</span>
+            </label>
+            <Field label="Data da autorização do responsável" error={errors["guardian_consent_date"]}>
+              <Input type="date" value={v.guardian_consent_date} onChange={set("guardian_consent_date")} disabled={!v.guardian_consent} />
+            </Field>
+            <label className="flex items-start gap-2 text-sm">
+              <input type="checkbox" className="mt-1" checked={v.minor_reviewed} onChange={(e) => setV((p) => ({ ...p, minor_reviewed: e.target.checked }))} />
+              <span>Documentação do menor revisada pela equipe.</span>
+            </label>
+          </>}
+          <p className="text-xs text-muted-foreground">Marque somente após conferir a autorização assinada. O registro não substitui o documento.</p>
+        </section>
+      )}
+
       {mode === "self" && (
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" className="mt-1" checked={v.data_consent} onChange={(e) => setV((p) => ({ ...p, data_consent: e.target.checked, data_consent_date: e.target.checked ? (p.data_consent_date || new Date().toISOString().slice(0, 10)) : "" }))} />
