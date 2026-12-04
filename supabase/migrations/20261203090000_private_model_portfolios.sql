@@ -29,29 +29,26 @@ create index if not exists model_portfolio_share_media_sort_idx
 alter table public.model_portfolio_shares enable row level security;
 alter table public.model_portfolio_share_media enable row level security;
 
--- Only authenticated agency staff can manage share links and their media selection.
+drop policy if exists "Staff manage portfolio shares" on public.model_portfolio_shares;
 create policy "Staff manage portfolio shares"
   on public.model_portfolio_shares
-  for all
-  to authenticated
+  for all to authenticated
   using (public.is_staff(auth.uid()))
   with check (public.is_staff(auth.uid()));
 
+drop policy if exists "Staff manage portfolio share media" on public.model_portfolio_share_media;
 create policy "Staff manage portfolio share media"
   on public.model_portfolio_share_media
-  for all
-  to authenticated
+  for all to authenticated
   using (
     exists (
-      select 1
-      from public.model_portfolio_shares s
+      select 1 from public.model_portfolio_shares s
       where s.id = share_id and public.is_staff(auth.uid())
     )
   )
   with check (
     exists (
-      select 1
-      from public.model_portfolio_shares s
+      select 1 from public.model_portfolio_shares s
       where s.id = share_id and public.is_staff(auth.uid())
     )
   );
