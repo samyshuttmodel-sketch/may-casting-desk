@@ -161,8 +161,21 @@ function CourseForm({ track, onSuccess }: { track: CourseTrack; onSuccess: () =>
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (website.trim()) return;
-    if (fullName.trim().length < 3 || !birthDate || !email.includes("@") || phone.replace(/\D/g, "").length < 8) {
-      toast.error("Confira nome, nascimento, e-mail e telefone.");
+    const normalizedEmail = email.trim().toLowerCase();
+    const phoneDigits = phone.replace(/\D/g, "");
+    const parsedBirthDate = new Date(`${birthDate}T12:00:00`);
+    const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail);
+    if (
+      fullName.trim().length < 3 ||
+      fullName.trim().length > 120 ||
+      !birthDate ||
+      Number.isNaN(parsedBirthDate.getTime()) ||
+      parsedBirthDate > new Date() ||
+      !validEmail ||
+      phoneDigits.length < 8 ||
+      phoneDigits.length > 15
+    ) {
+      toast.error("Confira nome, data de nascimento, e-mail e telefone. Use um telefone com DDD.");
       return;
     }
     if (age === null || age < 5 || age > 110 || (isKids ? age >= 18 : age < 18)) {
@@ -182,7 +195,7 @@ function CourseForm({ track, onSuccess }: { track: CourseTrack; onSuccess: () =>
       const { error } = await courseEnrollmentClient.from("course_enrollments").insert({
         full_name: fullName.trim(),
         birth_date: birthDate,
-        email: email.trim().toLowerCase(),
+        email: normalizedEmail,
         phone: phone.trim(),
         course_track: track,
         guardian_name: minor ? guardianName.trim() : null,
@@ -208,8 +221,16 @@ function CourseForm({ track, onSuccess }: { track: CourseTrack; onSuccess: () =>
         error && typeof error === "object" && "code" in error && typeof error.code === "string"
           ? error.code
           : undefined;
+      const friendlyMessage =
+        code === "PGRST205" || code === "42P01"
+          ? "O formulário está conectado, mas a tabela de inscrições ainda não foi instalada no Supabase. A equipe técnica precisa aplicar a migração course_enrollments."
+          : code === "42501"
+            ? "O Supabase bloqueou a gravação por política de acesso. É necessário revisar a política pública de INSERT da tabela course_enrollments."
+            : code === "23514" || code === "P0001"
+              ? details
+              : "Não foi possível registrar sua inscrição. Verifique sua conexão e tente novamente.";
       console.error("[CourseEnrollment] submission failed", { code, message: details });
-      toast.error(code ? `${details} (código: ${code})` : details);
+      toast.error(friendlyMessage);
     } finally {
       setBusy(false);
     }
@@ -219,7 +240,7 @@ function CourseForm({ track, onSuccess }: { track: CourseTrack; onSuccess: () =>
     <form onSubmit={submit} className="mt-8 space-y-6 border-t border-border pt-6">
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Nome completo"><Input required maxLength={120} value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" /></Field>
-        <Field label="Data de nascimento"><Input required type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} /></Field>
+        <Field label="Data de nascimento"><Input required type="date" max={new Date().toISOString().slice(0, 10)} value={birthDate} onChange={(e) => setBirthDate(e.target.value)} /></Field>
         <Field label="E-mail"><Input required type="email" maxLength={255} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></Field>
         <Field label="Telefone / WhatsApp"><Input required type="tel" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" /></Field>
       </div>
