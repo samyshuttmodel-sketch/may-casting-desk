@@ -33,7 +33,4 @@ jobs:
             echo "No unit test files found; test step skipped."
           fi
       - name: Production build
-        env:
-          VITE_SUPABASE_URL: https://example.supabase.co
-          VITE_SUPABASE_PUBLISHABLE_KEY: ci-placeholder-not-a-secret
         run: bun run build
