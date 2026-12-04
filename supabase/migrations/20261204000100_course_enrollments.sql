@@ -45,10 +45,9 @@ drop policy if exists "Staff can read course enrollments" on public.course_enrol
 create policy "Staff can read course enrollments"
   on public.course_enrollments for select to authenticated
   using (
-    exists (
-      select 1 from public.user_roles
-      where user_id = auth.uid()
-        and role in ('admin'::public.app_role, 'booker'::public.app_role)
+    (
+      public.has_role(_user_id := auth.uid(), _role := 'admin'::public.app_role)
+      or public.has_role(_user_id := auth.uid(), _role := 'booker'::public.app_role)
     )
   );
 
@@ -56,17 +55,15 @@ drop policy if exists "Staff can update course enrollments" on public.course_enr
 create policy "Staff can update course enrollments"
   on public.course_enrollments for update to authenticated
   using (
-    exists (
-      select 1 from public.user_roles
-      where user_id = auth.uid()
-        and role in ('admin'::public.app_role, 'booker'::public.app_role)
+    (
+      public.has_role(_user_id := auth.uid(), _role := 'admin'::public.app_role)
+      or public.has_role(_user_id := auth.uid(), _role := 'booker'::public.app_role)
     )
   )
   with check (
-    exists (
-      select 1 from public.user_roles
-      where user_id = auth.uid()
-        and role in ('admin'::public.app_role, 'booker'::public.app_role)
+    (
+      public.has_role(_user_id := auth.uid(), _role := 'admin'::public.app_role)
+      or public.has_role(_user_id := auth.uid(), _role := 'booker'::public.app_role)
     )
   );
 
