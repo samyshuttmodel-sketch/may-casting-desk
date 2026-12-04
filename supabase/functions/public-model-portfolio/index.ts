@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
   const tokenHash = await sha256(token);
   const { data: share, error } = await admin
     .from("model_portfolio_shares")
-    .select("id, model_id, expires_at, revoked_at, models!inner(id, artistic_name, full_name, bio, status, birth_date, guardian_consent, guardian_consent_at, minor_reviewed, data_consent)")
+    .select("id, model_id, expires_at, revoked_at, models!inner(id, artistic_name, full_name, bio, status, birth_date, guardian_consent, guardian_consent_at, minor_reviewed, data_consent, data_consent_at)")
     .eq("token_hash", tokenHash)
     .is("revoked_at", null)
     .maybeSingle();
@@ -46,7 +46,7 @@ Deno.serve(async (req) => {
   }
 
   const model = Array.isArray(share.models) ? share.models[0] : share.models;
-  if (!model || model.status !== "aprovado" || !model.data_consent) {
+  if (!model || model.status !== "aprovado" || !model.data_consent || !model.data_consent_at) {
     return Response.json({ error: "Portfólio indisponível." }, { status: 404, headers: cors });
   }
   const birthDate = model.birth_date ? new Date(model.birth_date + "T00:00:00Z") : null;
