@@ -21,14 +21,14 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405, headers: cors });
 
   const url = Deno.env.get("SUPABASE_URL");
-  const anon = Deno.env.get("SUPABASE_ANON_KEY");
-  const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const publishableKey = Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? Deno.env.get("SUPABASE_ANON_KEY");
+  const service = Deno.env.get("SUPABASE_SECRET_KEY") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const authHeader = req.headers.get("Authorization");
-  if (!url || !anon || !service || !authHeader) {
+  if (!url || !publishableKey || !service || !authHeader) {
     return Response.json({ error: "Não autorizado." }, { status: 401, headers: cors });
   }
 
-  const userClient = createClient(url, anon, { global: { headers: { Authorization: authHeader } } });
+  const userClient = createClient(url, publishableKey, { global: { headers: { Authorization: authHeader } } });
   const { data: auth, error: authError } = await userClient.auth.getUser();
   if (authError || !auth.user) return Response.json({ error: "Não autorizado." }, { status: 401, headers: cors });
 
