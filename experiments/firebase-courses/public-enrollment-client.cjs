@@ -11,7 +11,7 @@ function encodeEnrollment(record) {
 }
 async function submitEnrollment(input, fetchImpl = globalThis.fetch) {
   if (typeof fetchImpl !== "function") throw new TypeError("A Fetch implementation is required");
-  const record = validateEnrollment(input);
+  const record = validateEnrollment(input, () => new Date());
   const response = await fetchImpl(ENDPOINT, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
