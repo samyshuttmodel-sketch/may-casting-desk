@@ -44,13 +44,31 @@ create policy "Public can submit course enrollments"
 drop policy if exists "Staff can read course enrollments" on public.course_enrollments;
 create policy "Staff can read course enrollments"
   on public.course_enrollments for select to authenticated
-  using (public.is_staff(auth.uid()));
+  using (
+    exists (
+      select 1 from public.user_roles
+      where user_id = auth.uid()
+        and role in ('admin'::public.app_role, 'booker'::public.app_role)
+    )
+  );
 
 drop policy if exists "Staff can update course enrollments" on public.course_enrollments;
 create policy "Staff can update course enrollments"
   on public.course_enrollments for update to authenticated
-  using (public.is_staff(auth.uid()))
-  with check (public.is_staff(auth.uid()));
+  using (
+    exists (
+      select 1 from public.user_roles
+      where user_id = auth.uid()
+        and role in ('admin'::public.app_role, 'booker'::public.app_role)
+    )
+  )
+  with check (
+    exists (
+      select 1 from public.user_roles
+      where user_id = auth.uid()
+        and role in ('admin'::public.app_role, 'booker'::public.app_role)
+    )
+  );
 
 revoke all on public.course_enrollments from public;
 grant insert on public.course_enrollments to anon, authenticated;
