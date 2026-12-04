@@ -14,7 +14,7 @@ create table if not exists public.course_enrollments (
   guardian_consent boolean not null default false,
   data_consent boolean not null default false check (data_consent = true),
   availability text check (availability is null or char_length(availability) <= 500),
-  status text not null default 'pendente' check (status in ('pendente', 'em_analise', 'aprovada', 'recusada', 'contatada')),
+  status text not null default 'pendente',
   created_at timestamptz not null default now(),
   constraint course_enrollments_age_track_check check (
     (course_track = 'adults' and birth_date <= (current_date - interval '18 years')::date)
@@ -34,6 +34,13 @@ create index if not exists course_enrollments_created_at_idx
 create index if not exists course_enrollments_track_status_idx
   on public.course_enrollments (course_track, status);
 
+-- Keep status values aligned with the staff dashboard.
+alter table public.course_enrollments
+  drop constraint if exists course_enrollments_status_check;
+alter table public.course_enrollments
+  add constraint course_enrollments_status_check
+  check (status in ('pendente', 'contatado', 'matriculado', 'lista_espera', 'recusado'));
+
 alter table public.course_enrollments enable row level security;
 
 drop policy if exists "Public can submit course enrollments" on public.course_enrollments;
@@ -46,8 +53,12 @@ create policy "Staff can read course enrollments"
   on public.course_enrollments for select to authenticated
   using (
     (
-      public.has_role(_user_id := auth.uid(), _role := 'admin'::public.app_role)
-      or public.has_role(_user_id := auth.uid(), _role := 'booker'::public.app_role)
+      exists (
+        select 1
+        from public.user_roles ur
+        where ur.user_id = auth.uid()
+          and ur.role::text in ('admin', 'booker')
+      )
     )
   );
 
@@ -56,14 +67,22 @@ create policy "Staff can update course enrollments"
   on public.course_enrollments for update to authenticated
   using (
     (
-      public.has_role(_user_id := auth.uid(), _role := 'admin'::public.app_role)
-      or public.has_role(_user_id := auth.uid(), _role := 'booker'::public.app_role)
+      exists (
+        select 1
+        from public.user_roles ur
+        where ur.user_id = auth.uid()
+          and ur.role::text in ('admin', 'booker')
+      )
     )
   )
   with check (
     (
-      public.has_role(_user_id := auth.uid(), _role := 'admin'::public.app_role)
-      or public.has_role(_user_id := auth.uid(), _role := 'booker'::public.app_role)
+      exists (
+        select 1
+        from public.user_roles ur
+        where ur.user_id = auth.uid()
+          and ur.role::text in ('admin', 'booker')
+      )
     )
   );
 
