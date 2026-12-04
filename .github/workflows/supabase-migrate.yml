@@ -1,10 +1,10 @@
-name: Apply Supabase migrations
+name: Apply course enrollment migration
 
 on:
   workflow_dispatch:
     inputs:
       confirm_production:
-        description: Type APPLY to apply pending migrations to the configured Supabase project
+        description: Type APPLY to apply only the course enrollment migration
         required: true
         type: string
 
@@ -18,13 +18,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Setup Supabase CLI
-        uses: supabase/setup-cli@v1
-        with:
-          version: latest
-      - name: Apply migrations to Supabase
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Apply course enrollment migration only
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
           test -n "$SUPABASE_DB_URL" || (echo "Missing GitHub secret SUPABASE_DB_URL" && exit 1)
-          supabase db push --db-url "$SUPABASE_DB_URL" --yes
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261204000100_course_enrollments.sql
