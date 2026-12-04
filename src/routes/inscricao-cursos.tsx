@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ArrowLeft, CheckCircle2, Globe2, Users } from "lucide-react";
-import { courseEnrollmentClient } from "@/lib/course-enrollments";
+import { courseEnrollmentGateway } from "@/lib/course-enrollment-gateway";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, selectClass } from "@/components/app/ui-bits";
@@ -229,7 +229,7 @@ function EnrollmentForm({ track, onSuccess }: { track: Track; onSuccess: () => v
 
     setBusy(true);
     try {
-      const { error } = await courseEnrollmentClient.from("course_enrollments").insert({
+      await courseEnrollmentGateway.create({
         full_name: fullName.trim(),
         birth_date: birthDate,
         email: normalizedEmail,
@@ -243,7 +243,6 @@ function EnrollmentForm({ track, onSuccess }: { track: Track; onSuccess: () => v
         availability: availability.trim() || null,
         status: "pendente",
       });
-      if (error) throw error;
       onSuccess();
     } catch (error) {
       console.error("[May Company course enrollment]", error);
