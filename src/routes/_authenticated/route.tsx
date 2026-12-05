@@ -86,8 +86,7 @@ function Shell() {
       <aside className={cn("fixed inset-0 z-40 flex flex-col bg-sidebar p-5 lg:sticky lg:top-0 lg:h-screen lg:border-r lg:border-sidebar-border", open ? "flex" : "hidden lg:flex")}>
         <div className="mb-8 flex items-center justify-between">
           <Link to="/painel" className="leading-none">
-            <span className="font-display text-2xl tracking-[0.18em]">MAY</span>
-            <span className="eyebrow block">May Company</span>
+            <img src="/may-company-logo.svg" alt="May Company — Agência, Produção e Booking" className="w-48 max-w-full" />
           </Link>
           <button className="lg:hidden" onClick={() => setOpen(false)} aria-label="Fechar menu"><X className="size-5" /></button>
         </div>
@@ -101,7 +100,7 @@ function Shell() {
       <div className="min-w-0">
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-background/90 px-5 py-3 backdrop-blur">
           <button className="lg:hidden" onClick={() => setOpen(true)} aria-label="Abrir menu"><Menu className="size-5" /></button>
-          <span className="font-display text-lg tracking-[0.18em] lg:hidden">MAY</span>
+          <img src="/may-company-logo.svg" alt="May Company" className="w-32 lg:hidden" />
           <span className="hidden lg:block" />
           <div className="flex items-center gap-4">
             <button
