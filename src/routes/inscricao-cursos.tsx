@@ -15,6 +15,7 @@ export const Route = createFileRoute("/inscricao-cursos")({
 });
 
 const INTERNATIONAL_FORM_URL = "https://forms.gle/aDjnrYx9nTtGn1RR6";
+const KIDS_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSd_3AXAgAB65xOZZQhV8EXH4lxjy3HTYCw-PTvYr4qAmxNRvg/viewform";
 
 const courses = [
   {
@@ -84,14 +85,11 @@ function CourseEnrollmentPage() {
                     </a>
                   </Button>
                 ) : (
-                  <div className="mt-8">
-                    <Button className="w-full" disabled aria-describedby="kids-form-status">
-                      Inscrições temporariamente indisponíveis
-                    </Button>
-                    <p id="kids-form-status" role="status" className="mt-3 text-sm text-muted-foreground">
-                      O formulário do Model Kit Team ainda está sendo preparado. Esta opção está desativada e não recebe inscrições nesta versão experimental.
-                    </p>
-                  </div>
+                  <Button asChild className="mt-8 w-full">
+                    <a href={KIDS_FORM_URL} target="_blank" rel="noopener noreferrer">
+                      Abrir formulário
+                    </a>
+                  </Button>
                 )}
               </article>
             );
