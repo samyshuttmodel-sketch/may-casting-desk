@@ -141,7 +141,7 @@ export function MediaManager({ modelId, editable = true }: { modelId: string; ed
         let stage: "storage" | "database" = "storage";
         let uploaded = false;
         try {
-          let up: Awaited<ReturnType<typeof supabase.storage.from>> extends never ? never : any;
+          let up: Awaited<ReturnType<ReturnType<typeof supabase.storage.from>["upload"]>>;
           // Retry only transient browser fetch failures. Storage API errors (4xx/5xx)
           // are returned by Supabase and should be shown immediately.
           for (let attempt = 0; ; attempt++) {
