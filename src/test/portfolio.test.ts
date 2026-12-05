@@ -2,12 +2,12 @@ import { describe, it, expect, vi } from "vitest";
 import { portfolioBlockReason, isShareableMedia, shareState, fetchPublicPortfolio, portfolioUrl } from "@/lib/portfolio";
 
 const today = new Date(2026, 11, 4);
-const adult = { status: "aprovado", data_consent: true, data_consent_at: "2026-01-01T12:00:00Z", birth_date: "1995-01-01", guardian_consent: false, guardian_consent_at: null, minor_reviewed: false };
+const adult = { status: "aprovado", data_consent: true, birth_date: "1995-01-01", guardian_consent: false, guardian_consent_at: null, minor_reviewed: false };
 const minor = { ...adult, birth_date: "2012-01-01" };
 
 describe("bloqueio de criação de portfólio", () => {
   it("adulto aprovado pode", () => expect(portfolioBlockReason(adult, today)).toBeNull());
-  it("sem data da autorização bloqueia", () => expect(portfolioBlockReason({ ...adult, data_consent_at: null }, today)).toMatch(/data/));
+  it("sem autorização de uso de dados bloqueia", () => expect(portfolioBlockReason({ ...adult, data_consent: false }, today)).toMatch(/autorização/));
   it("não aprovado bloqueia", () => expect(portfolioBlockReason({ ...adult, status: "pendente" }, today)).not.toBeNull());
   it("menor sem consentimento bloqueia", () => expect(portfolioBlockReason(minor, today)).toMatch(/Menor/));
   it("menor sem data de consentimento bloqueia", () =>
