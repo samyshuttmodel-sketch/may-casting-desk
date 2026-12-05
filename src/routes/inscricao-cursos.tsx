@@ -32,7 +32,7 @@ const courses = [
     kind: "international" as const,
   },
   {
-    title: "Model Kit Team",
+    title: "Modelos Kids & Teens",
     audience: "De 5 a 17 anos",
     description: "Formação para crianças e adolescentes em passarela, expressão e preparação para trabalhos de moda e publicidade.",
     topics: [
@@ -57,7 +57,7 @@ function CourseEnrollmentPage() {
         <p className="eyebrow mb-3">May Company · Formação</p>
         <h1 className="font-display text-5xl sm:text-6xl">Cursos</h1>
         <p className="mt-4 max-w-2xl text-muted-foreground">
-          Selecione uma formação. O formulário disponível abre em uma página segura do Google Forms.
+          Selecione uma formação. Cada curso tem seu próprio formulário de inscrição no Google Forms.
         </p>
 
         <div className="mt-10 grid gap-5 md:grid-cols-2">
