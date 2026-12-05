@@ -134,14 +134,30 @@ export function MediaManager({ modelId, editable = true }: { modelId: string; ed
           throw new Error("Formato não aceito. Envie uma imagem ou PDF.");
         }
         if (f.size > 50 * 1024 * 1024) throw new Error("O arquivo ultrapassa o limite de 50 MB.");
-        const path = `${modelId}/${targetKind}/${safeFileName(f.name)}`;
+        // Use a unique object path: two uploads with the same original filename
+        // must never collide in Storage or overwrite a previous model asset.
+        const uniqueName = `${Date.now()}-${crypto.randomUUID()}-${safeFileName(f.name)}`;
+        const path = `${modelId}/${targetKind}/${uniqueName}`;
         let stage: "storage" | "database" = "storage";
         let uploaded = false;
         try {
-          const up = await supabase.storage.from("model-media").upload(path, f, {
-            contentType: f.type || "application/octet-stream",
-            upsert: false,
-          });
+          let up: Awaited<ReturnType<typeof supabase.storage.from>> extends never ? never : any;
+          // Retry only transient browser fetch failures. Storage API errors (4xx/5xx)
+          // are returned by Supabase and should be shown immediately.
+          for (let attempt = 0; ; attempt++) {
+            try {
+              up = await supabase.storage.from("model-media").upload(path, f, {
+                contentType: f.type || "application/octet-stream",
+                upsert: false,
+              });
+              break;
+            } catch (networkError) {
+              if (!(networkError instanceof TypeError) || !/fetch/i.test(networkError.message) || attempt >= 2) {
+                throw networkError;
+              }
+              await new Promise((resolve) => window.setTimeout(resolve, 700 * (attempt + 1)));
+            }
+          }
           if (up.error) throw up.error;
           uploaded = true;
           stage = "database";
