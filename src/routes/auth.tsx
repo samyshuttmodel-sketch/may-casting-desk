@@ -89,8 +89,8 @@ function AuthPage() {
   return (
     <div className="grid min-h-screen md:grid-cols-2">
       <div className="hidden flex-col justify-between bg-primary p-10 text-primary-foreground md:flex">
-        <span className="font-display text-xl tracking-[0.18em]">MAY</span>
-        <p className="font-display text-5xl leading-tight">May<br />Company</p>
+        <img src="/may-company-logo.svg" alt="May Company — Agência, Produção e Booking" className="w-56" />
+        <p className="font-display text-3xl leading-tight tracking-[0.12em]">AGÊNCIA<br />PRODUÇÃO<br />BOOKING</p>
         <p className="text-xs opacity-70">Seus documentos ficam em armazenamento privado e só a equipe autorizada pode abri-los.</p>
       </div>
       <div className="flex items-center justify-center px-5 py-12">

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="92" fill="#F7F2E9"/>
+  <text x="256" y="270" text-anchor="middle" fill="#171614" font-family="Bodoni 72, Didot, 'Times New Roman', serif" font-size="245" letter-spacing="-13">MAY</text>
+  <text x="256" y="338" text-anchor="middle" fill="#171614" font-family="Bodoni 72, Didot, 'Times New Roman', serif" font-size="49" letter-spacing="13">COMPANY</text>
+  <path d="M112 376H400" stroke="#171614" stroke-width="2"/>
+</svg>
