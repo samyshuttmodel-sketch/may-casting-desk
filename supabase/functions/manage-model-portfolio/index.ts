@@ -44,9 +44,9 @@ Deno.serve(async (req) => {
       return Response.json({ error: "Selecione o modelo e ao menos uma mídia." }, { status: 400, headers: cors });
     }
     const { data: model, error: modelError } = await admin.from("models")
-      .select("id,status,birth_date,guardian_consent,guardian_consent_at,minor_reviewed,data_consent,data_consent_at")
+      .select("id,status,birth_date,guardian_consent,guardian_consent_at,minor_reviewed,data_consent")
       .eq("id", body.modelId).maybeSingle();
-    if (modelError || !model || model.status !== "aprovado" || !model.data_consent || !model.data_consent_at) {
+    if (modelError || !model || model.status !== "aprovado" || !model.data_consent) {
       return Response.json({ error: "O cadastro precisa estar aprovado e com consentimento de dados." }, { status: 400, headers: cors });
     }
     if (model.birth_date) {
