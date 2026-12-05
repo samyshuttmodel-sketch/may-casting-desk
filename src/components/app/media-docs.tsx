@@ -46,15 +46,15 @@ export function MediaManager({ modelId, editable = true }: { modelId: string; ed
     } finally { setBusy(false); }
   }
 
-  async function upload(files: FileList | null) {
+  async function upload(files: FileList | null, targetKind: string) {
     if (!files?.length) return;
     setBusy(true);
     try {
       for (const f of Array.from(files)) {
-        const isVideo = kind.startsWith("video");
+        const isVideo = targetKind.startsWith("video");
         if (isVideo && !f.type.startsWith("video/")) throw new Error("Envie um arquivo de vídeo.");
         if (!isVideo && !f.type.startsWith("image/") && f.type !== "application/pdf") throw new Error("Envie imagens (ou PDF para composite).");
-        const path = `${modelId}/${kind}/${safeFileName(f.name)}`;
+        const path = `${modelId}/${targetKind}/${safeFileName(f.name)}`;
         const up = await supabase.storage.from("model-media").upload(path, f, { contentType: f.type });
         if (up.error) throw up.error;
         const { error } = await supabase.from("model_media").insert({ model_id: modelId, kind, path });
@@ -174,26 +174,21 @@ export function MediaManager({ modelId, editable = true }: { modelId: string; ed
             </div>
           )}
         </section>
-      ) : (
-        editable && (
-          <div className="flex flex-wrap items-end gap-3">
-            <select className={selectClass + " max-w-xs"} value={kind} onChange={(e) => setKind(e.target.value)}>
-              <option value="polaroid">Polaroids (4 obrigatórias)</option>
-              {Object.entries(MEDIA_KINDS).filter(([key]) => key !== "polaroid").map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-            </select>
-            <label className="relative inline-flex h-10 cursor-pointer items-center border border-primary px-4 text-sm hover:bg-primary hover:text-primary-foreground">
-              <span className="pointer-events-none">{busy ? "Enviando…" : "Toque para escolher arquivos"}</span>
-              <input type="file" multiple aria-label="Escolher arquivos para envio" className="absolute inset-0 h-full w-full cursor-pointer opacity-0" disabled={busy} accept={kind.startsWith("video") ? "video/*" : "image/*,application/pdf"} onChange={(e) => upload(e.target.files)} />
-            </label>
-          </div>
-        )
-      )}
+      ) : null}
       {Object.entries(MEDIA_KINDS).filter(([key]) => key !== "polaroid").map(([key, label]) => {
         const items = media.filter((item) => item.kind === key);
         return (
           <div key={key}>
-            <p className="eyebrow mb-2">{label} · {items.length}</p>
-            {items.length === 0 ? <p className="text-sm text-muted-foreground">Nenhum arquivo.</p> : (
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+              <p className="eyebrow">{label} · {items.length}</p>
+              {editable && (
+                <label className="relative inline-flex min-h-10 cursor-pointer items-center justify-center border border-primary px-4 text-sm hover:bg-primary hover:text-primary-foreground">
+                  <span className="pointer-events-none">{busy && kind === key ? "Enviando…" : "Enviar " + label.toLowerCase()}</span>
+                  <input type="file" multiple aria-label={"Enviar " + label} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" disabled={busy} accept={key.startsWith("video") ? "video/*" : key === "composite" ? "image/*,application/pdf" : "image/*"} onChange={(e) => { setKind(key); upload(e.target.files, key); e.currentTarget.value = ""; }} />
+                </label>
+              )}
+            </div>
+            {items.length === 0 ? <p className="text-sm text-muted-foreground">Nenhum arquivo enviado ainda.</p> : (
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6">
                 {items.map((item) => (
                   <div key={item.id} className="group relative">
