@@ -19,7 +19,7 @@ Vitrine responsiva para a DRESSED BRAND, com checkout e gestão de pedidos prese
 
 ## Catálogo
 
-Foram importados 36 produtos únicos identificados na página inicial e na primeira listagem pública de produtos da Nuvemshop, com títulos, preços observados, imagens originais e links individuais. O sitemap público da loja apresenta outros endereços de produto; portanto, esta é uma primeira carga ampliada, não uma sincronização integral e automática do catálogo.
+Foram importados 58 registros únicos com título, preço exibido, imagem e link individual, após leitura das páginas públicas de listagem 1, 2 e 3 e deduplicação por ID. A Nuvemshop informa 59 produtos cadastrados; um registro ainda precisa ser reconciliado com o catálogo completo antes de declarar a importação integral. Os preços são uma captura do momento da coleta e devem ser confirmados na página oficial antes da compra.
 
 Loja oficial: https://dressedbrand2.lojavirtualnuvem.com.br/
 
