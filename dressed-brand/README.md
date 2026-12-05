@@ -1,37 +1,39 @@
-# DRESSED BRAND — Vitrine GitHub + Nuvemshop
+# DRESSED BRAND — vitrine GitHub + Nuvemshop
 
-Projeto separado para desenvolver uma nova vitrine responsiva da DRESSED BRAND, preservando a Nuvemshop como catálogo oficial e ambiente de finalização de compra.
+Vitrine responsiva para a DRESSED BRAND, com checkout e gestão de pedidos preservados na Nuvemshop.
 
-## Estrutura
+## Arquivos
 
-- `index.html`: estrutura da página inicial.
-- `styles.css`: identidade visual premium editorial, responsividade e componentes.
-- `app.js`: navegação mobile e interações básicas.
+- `index.html`: página inicial e navegação.
+- `styles.css`: identidade visual editorial, responsividade e componentes.
+- `app.js`: menu mobile, filtros e renderização do catálogo.
+- `products.json`: produtos, preços observados, imagens e links individuais da loja oficial.
 
-## Direção visual
+## Identidade visual
 
-- Base off-white e preto.
+- Preto e off-white como base.
+- Areia e tons naturais nas superfícies.
 - Dourado discreto nos detalhes.
-- Tipografia editorial serifada combinada com sans-serif.
-- Fotografias de moda em grandes blocos.
+- Tipografia editorial e imagens originais do catálogo DRESSED BRAND.
 - Layout responsivo para desktop e celular.
 
-## Integração comercial — próxima etapa
+## Catálogo
 
-A primeira versão encaminha o visitante à loja oficial:
+Os 17 itens apresentados na página inicial da Nuvemshop foram importados para a vitrine com os títulos, preços observados, imagens originais e links individuais de produto.
 
-https://dressedbrand2.lojavirtualnuvem.com.br/
+Loja oficial: https://dressedbrand2.lojavirtualnuvem.com.br/
 
-Antes de publicar, substituir os links genéricos pelos URLs reais de cada produto/categoria, revisar imagens, títulos, descrições, preços e disponibilidade. O checkout permanece na Nuvemshop.
+Os preços e a disponibilidade podem mudar. A compra e a confirmação de estoque ocorrem na página do produto na Nuvemshop. A vitrine é uma apresentação externa; não mantém carrinho próprio nem replica dados de pagamento.
 
-## Regras importantes
+## Hospedagem
 
-- Não armazenar dados de cartão ou credenciais neste projeto.
-- Não simular preço, estoque, desconto, frete ou avaliação.
-- Não publicar até validar todos os destinos de compra em celular e desktop.
-- A vitrine ainda não sincroniza catálogo, estoque ou carrinho automaticamente.
-- O projeto fica isolado na pasta `dressed-brand/` e na branch `feature/dressed-brand-storefront`; não altera o site May Casting Desk.
+Projeto de prévia separado no Cloudflare Pages: `dressedbrand-preview`.
+O projeto principal `dressedbrand` não deve ser alterado até a validação final.
 
-## Visualização local
+## Validação pendente
 
-Abra `index.html` em um navegador ou sirva a pasta com um servidor estático local.
+- Confirmar a renderização de todas as imagens e do logotipo.
+- Testar os links individuais de todos os produtos.
+- Conferir menu, filtros e navegação em telas móveis.
+- Realizar teste de compra na Nuvemshop até a etapa anterior ao pagamento, sem concluir pedido real.
+- Validar preços e estoque no checkout.
