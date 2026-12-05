@@ -156,9 +156,9 @@ export function MediaManager({ modelId, editable = true }: { modelId: string; ed
                       {editable && <button onClick={() => remove(item.id, item.path)} aria-label={`Remover polaroid: ${slot.label}`} className="absolute top-1 right-1 bg-background/90 p-2"><Trash2 className="size-4" /></button>}
                     </div>
                   ) : (
-                    <label className="flex min-h-12 cursor-pointer items-center justify-center border border-dashed border-border px-3 text-sm hover:border-primary">
-                      {busy ? "Enviando…" : "Enviar esta foto"}
-                      <input type="file" accept="image/*" className="sr-only" disabled={busy} onChange={(e) => uploadPolaroid(e.target.files?.[0], slot.key)} />
+                    <label className="relative flex min-h-12 cursor-pointer items-center justify-center border border-dashed border-border px-3 text-sm hover:border-primary">
+                      <span className="pointer-events-none">{busy ? "Enviando…" : "Toque para escolher a foto"}</span>
+                      <input type="file" accept="image/*" aria-label={`Enviar foto: ${slot.label}`} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" disabled={busy} onChange={(e) => uploadPolaroid(e.target.files?.[0], slot.key)} />
                     </label>
                   )}
                 </div>
@@ -181,9 +181,9 @@ export function MediaManager({ modelId, editable = true }: { modelId: string; ed
               <option value="polaroid">Polaroids (4 obrigatórias)</option>
               {Object.entries(MEDIA_KINDS).filter(([key]) => key !== "polaroid").map(([key, label]) => <option key={key} value={key}>{label}</option>)}
             </select>
-            <label className="inline-flex h-9 cursor-pointer items-center border border-primary px-4 text-sm hover:bg-primary hover:text-primary-foreground">
-              {busy ? "Enviando…" : "Enviar arquivos"}
-              <input type="file" multiple className="sr-only" disabled={busy} accept={kind.startsWith("video") ? "video/*" : "image/*,application/pdf"} onChange={(e) => upload(e.target.files)} />
+            <label className="relative inline-flex h-10 cursor-pointer items-center border border-primary px-4 text-sm hover:bg-primary hover:text-primary-foreground">
+              <span className="pointer-events-none">{busy ? "Enviando…" : "Toque para escolher arquivos"}</span>
+              <input type="file" multiple aria-label="Escolher arquivos para envio" className="absolute inset-0 h-full w-full cursor-pointer opacity-0" disabled={busy} accept={kind.startsWith("video") ? "video/*" : "image/*,application/pdf"} onChange={(e) => upload(e.target.files)} />
             </label>
           </div>
         )
