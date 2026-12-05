@@ -24,13 +24,21 @@ type ProfileLike = {
   shoe_size?: string | null; city?: string | null; state?: string | null; instagram?: string | null;
   whatsapp?: string | null; avatar_path?: string | null; categories?: string[] | null;
 };
-export function profileCompleteness(m: ProfileLike, mediaKinds: string[] = []) {
+export function profileCompleteness(m: ProfileLike, mediaKinds: string[] = [], polaroidPaths: string[] = []) {
   const fields: (keyof ProfileLike)[] = ["full_name", "artistic_name", "birth_date", "height_cm", "bust_cm", "waist_cm", "hips_cm", "dress_size", "shoe_size", "city", "state", "instagram", "whatsapp", "avatar_path"];
   const filled = fields.filter((f) => m[f] !== null && m[f] !== undefined && m[f] !== "").length + ((m.categories?.length ?? 0) > 0 ? 1 : 0);
-  const mediaNeeded = ["polaroid", "profissional", "composite"];
-  const mediaFilled = mediaNeeded.filter((k) => mediaKinds.includes(k)).length;
-  const total = fields.length + 1 + mediaNeeded.length;
-  return { pct: Math.round(((filled + mediaFilled) / total) * 100), missingMedia: mediaNeeded.filter((k) => !mediaKinds.includes(k)) };
+  const polaroidSlots = ["front-face", "full-body", "half-body", "smiling"];
+  const completedPolaroids = polaroidSlots.filter((slot) => polaroidPaths.some((path) => path.includes(`/polaroid/${slot}-`)));
+  const otherMedia = ["profissional", "composite"];
+  const mediaFilled = completedPolaroids.length + otherMedia.filter((kind) => mediaKinds.includes(kind)).length;
+  const total = fields.length + 1 + polaroidSlots.length + otherMedia.length;
+  const missingMedia = polaroidSlots.filter((slot) => !completedPolaroids.includes(slot)).map((slot) => ({
+    "front-face": "Polaroid: rosto de frente",
+    "full-body": "Polaroid: corpo inteiro",
+    "half-body": "Polaroid: meio corpo",
+    smiling: "Polaroid: rosto sorrindo",
+  }[slot])) .concat(otherMedia.filter((kind) => !mediaKinds.includes(kind)));
+  return { pct: Math.round(((filled + mediaFilled) / total) * 100), missingMedia };
 }
 
 export const brl = (n: number | null | undefined) =>
