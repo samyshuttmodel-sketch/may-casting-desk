@@ -1,0 +1,62 @@
+commit b0e1398c60ea5f4f42838af0afbf9311e1f0c96a
+Author:     Toqi Agent <toqi-agent@users.noreply.github.com>
+AuthorDate: Sat Dec 5 02:19:57 2026 +0000
+Commit:     Toqi Agent <toqi-agent@users.noreply.github.com>
+CommitDate: Sat Dec 5 02:19:57 2026 +0000
+
+    test: exercise isolated course enrollment flow
+
+diff --git a/experiments/firebase-courses/tests/firestore-rules.test.cjs b/experiments/firebase-courses/tests/firestore-rules.test.cjs
+index 3992b05..b0a7c97 100644
+--- a/experiments/firebase-courses/tests/firestore-rules.test.cjs
++++ b/experiments/firebase-courses/tests/firestore-rules.test.cjs
+@@ -3,6 +3,8 @@ const test = require('node:test');
+ const assert = require('node:assert/strict');
+ const { randomUUID } = require('node:crypto');
+ const { createMediatorServer } = require('../enrollment-mediator.cjs');
++const { submitEnrollment } = require('../public-enrollment-client.cjs');
++const { FirestoreCoursesEmulator } = require('../firestore-emulator-client.cjs');
+ const BASE = 'http://127.0.0.1:8080/v1/projects/demo-may-casting-desk/databases/(default)/documents';
+ const uid = () => randomUUID().replaceAll('-', '');
+ const encValue = v => v === null ? { nullValue: null } : typeof v === 'boolean' ? { booleanValue: v } : { stringValue: String(v) };
+@@ -89,3 +91,40 @@ test('staff update is constrained; no staff or anonymous updates and all deletes
+   assert.equal((await call('DELETE', doc(id), undefined, undefined)).status, 403);
+   assert.equal((await call('DELETE', doc(id), undefined, staff)).status, 403);
+ });
++
++test('end-to-end public client → loopback mediator → demo emulator → staff list/update', async () => {
++  const server = createMediatorServer({
++    env: { RUN_DEMO_MEDIATOR: '1', GCLOUD_PROJECT: 'demo-may-casting-desk', FIRESTORE_EMULATOR_HOST: '127.0.0.1:8080' },
++    now: () => new Date('2026-12-04T15:00:00.000Z'),
++  });
++  await new Promise((resolve, reject) => {
++    server.once('error', reject);
++    server.listen(8090, '127.0.0.1', resolve);
++  });
++  try {
++    const email = `e2e-${randomUUID()}@example.invalid`;
++    const submitted = await submitEnrollment(adult({ full_name: 'Pessoa Fictícia E2E', email }));
++    assert.equal(typeof submitted.id, 'string');
++    assert.ok(submitted.id.length > 0);
++
++    const client = new FirestoreCoursesEmulator({
++      now: () => new Date('2026-12-04T16:00:00.000Z'),
++    });
++    const listed = await client.listEnrollments(staff);
++    const record = listed.find(item => item.name.endsWith(`/${submitted.id}`));
++    assert.ok(record, 'staff list must include the public client submission');
++    assert.equal(record.fields.email.stringValue, email);
++    assert.equal(record.fields.status.stringValue, 'pendente');
++
++    const updated = await client.updateEnrollmentStatus(submitted.id, 'contatado', staff);
++    assert.equal(updated.fields.status.stringValue, 'contatado');
++    assert.equal(updated.fields.updated_at.stringValue, '2026-12-04T16:00:00.000Z');
++
++    const listedAgain = await client.listEnrollments(staff);
++    const updatedRecord = listedAgain.find(item => item.name.endsWith(`/${submitted.id}`));
++    assert.ok(updatedRecord, 'staff list must still include the updated submission');
++    assert.equal(updatedRecord.fields.status.stringValue, 'contatado');
++  } finally {
++    await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
++  }
++});
