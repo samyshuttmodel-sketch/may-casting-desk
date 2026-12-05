@@ -286,5 +286,181 @@
     "url": "https://dressedbrand2.lojavirtualnuvem.com.br/produtos/brinco-geometrico-com-cristal-prata-cnk2b/",
     "image": "https://dcdn-us.mitiendanube.com/stores/007/460/623/products/img_3507-60f4e724395208572217876691825322-480-0.webp",
     "category": "accessories"
+  },
+  {
+    "id": "363120558",
+    "name": "Pulseira Fashion com Pedras e Correntes – CADA",
+    "price": "R$ 25,90",
+    "url": "https://dressedbrand2.lojavirtualnuvem.com.br/produtos/pulseira-fashion-com-pedras-e-correntes-colecao-dressed-1u3cs/",
+    "image": "https://dcdn-us.mitiendanube.com/stores/007/460/623/products/img_3500-1636974ff4a7f140d417876686792629-480-0.webp",
+    "category": "accessories"
+  },
+  {
+    "id": "363119808",
+    "name": "Brincos Metálicos Fashion Prateados – Coleção Street UNIDADE",
+    "price": "R$ 10,90",
+    "url": "https://dressedbrand2.lojavirtualnuvem.com.br/produtos/brincos-metalicos-fashion-prateados-colecao-street-5wakt/",
+    "image": "https://dcdn-us.mitiendanube.com/stores/007/460/623/products/img_3500-1636974ff4a7f140d417876686792629-480-0.webp",
+    "category": "accessories"
+  },
+  {
+    "id": "362027271",
+    "name": "Colar Franja Jeans com Strass",
+    "price": "R$ 50,90",
+    "url": "https://dressedbrand2.lojavirtualnuvem.com.br/produtos/editar07-x6sn7/",
+    "image": "https://dcdn-us.mitiendanube.com/stores/007/460/623/products/whatsapp-image-2026-08-08-at-13-14-31-02a61d3bb6cbe855ba17871882537796-480-0.webp",
+    "category": "accessories"
+  },
+  {
+    "id": "362027249",
+    "name": "Cinto Corset Jeans com Amarração",
+    "price": "R$ 60,90",
+    "url": "https://dressedbrand2.lojavirtualnuvem.com.br/produtos/editar06-15ow8/",
+    "image": "https://dcdn-us.mitiendanube.com/stores/007/460/623/products/whatsapp-image-2026-08-08-at-13-14-31-2-e6f0192c29e82d71fa17871882369066-480-0.webp",
+    "category": "accessories"
+  },
+  {
+    "id": "362027227",
+    "name": "Colar Statement Jeans com Flor",
+    "price": "R$ 100,90",
+    "url": "https://dressedbrand2.lojavirtualnuvem.com.br/produtos/editar05-1jzex/",
+    "image": "https://dcdn-us.mitiendanube.com/stores/007/460/623/products/whatsapp-image-2026-08-08-at-13-14-31-1-152cd334879d27cffe17871882151522-480-0.webp",
+    "category": "accessories"
+  },
+  {
+    "id": "362027199",
+    "name": "Blazer e Short Jeans Estampado com Amarração",
+    "price": "R$ 260,90",
+    "url": "https://dressedbrand2.lojavirtualnuvem.com.br/produtos/ediatr04-i3dh8/",
+    "image": "https://dcdn-us.mitiendanube.com/stores/007/460/623/products/whatsapp-image-2026-08-08-at-13-14-30-14f3b2fd3519f7561917871881948315-480-0.webp",
+    "category": "clothing"
+  },
+  {
+    "id": "362027146",
+    "name": "Jaqueta Cropped Estruturada e Saia Midi Jeans Patchwork com Franjas",
+    "price": "R$ 200,90",
+    "url": "https://dressedbrand2.lojavirtualnuvem.com.br/produtos/editar02-46rlr/",
+    "image": "https://dcdn-us.mitiendanube.com/stores/007/460/623/products/whatsapp-image-2026-08-08-at-13-14-30-2-751cb4f97043d769f217871881578939-480-0.webp",
+    "category": "clothing"
+  },
+  {
+    "id": "362027125",
+    "name": "Camisa Masculina Preta de Manga Longa com Estampa Abstrata e Efeito Destroyed",
+    "price": "R$ 250,90",
+    "url": "https://dressedbrand2.lojavirtualnuvem.com.br/produtos/editar01-1kxyd/",
+    "image": "https://dcdn-us.mitiendanube.com/stores/007/460/623/products/whatsapp-image-2026-08-08-at-13-14-30-1-f588ffa6d7ffb607a517871881392315-480-0.webp",
+    "category": "clothing"
+  },
+  {
+    "id": "362027094",
+    "name": "Calça Jeans Reta Customizada com Pintura Artística, Recortes Destroyed e Barra Desfiada",
+    "price": "R$ 270,90",
+    "url": "https://dressedbrand2.lojavirtualnuvem.com.br/produtos/editar-1tehz/",
+    "image": "https://dcdn-us.mitiendanube.com/stores/007/460/623/products/whatsapp-image-2026-08-08-at-13-14-29-2-b21efa1e884443edc217871881122190-480-0.webp",
+    "category": "clothing"
+  },
+  {
+    "id": "362027055",
+    "name": "Conjunto Paint autoral — Dressed",
+    "price": "R$ 260,90",
+    "url": "https://dressedbrand2.lojavirtualnuvem.com.br/produtos/conjunto-paint-autoral-dressed-dae9x/",
+    "image": "https://dcdn-us.mitiendanube.com/stores/007/460/623/products/whatsapp-image-2026-08-08-at-13-14-29-44b2e6ee41e6f11c9a17871880321864-480-0.webp",
+    "category": "clothing"
+  },
+  {
+    "id": "362026917",
+    "name": "Conjunto autoral Rouge — Dressed",
+    "price": "R$ 460,90",
+    "url": "https://dressedbrand2.lojavirtualnuvem.com.br/produtos/conjunto-autoral-rouge-dressed-1om0i/",
+    "image": "https://dcdn-us.mitiendanube.com/stores/007/460/623/products/whatsapp-image-2026-08-08-at-13-14-29-1-0de52560f528689ed417871879346962-480-0.webp",
+    "category": "clothing"
+  },
+  {
+    "id": "362026739",
+    "name": "Blazer Patchwork Denim — Dressed/ Look completo",
+    "price": "R$ 290,90",
+    "url": "https://dressedbrand2.lojavirtualnuvem.com.br/produtos/blazer-patchwork-denim-dressed-look-completo-505iv/",
+    "image": "https://dcdn-us.mitiendanube.com/stores/007/460/623/products/whatsapp-image-2026-08-08-at-13-14-29-3-367a15daa2d1d6795c17871877497525-480-0.webp",
+    "category": "clothing"
+  },
+  {
+    "id": "362019762",
+    "name": "Conjunto moda urbana Utility — Dressed",
+    "price": "R$ 270,90",
+    "url": "https://dressedbrand2.lojavirtualnuvem.com.br/produtos/conjunto-moda-urbana-utility-dressed-6owu9/",
+    "image": "https://dcdn-us.mitiendanube.com/stores/007/460/623/products/whatsapp-image-2026-08-08-at-13-14-28-2-5f44c33d6438ebae9417871859561331-480-0.webp",
+    "category": "clothing"
+  },
+  {
+    "id": "362018038",
+    "name": "Vestido Upcycling jeans — Dressed",
+    "price": "R$ 280,90",
+    "url": "https://dressedbrand2.lojavirtualnuvem.com.br/produtos/vestido-upcycling-jeans-dressed-4f8qp/",
+    "image": "https://dcdn-us.mitiendanube.com/stores/007/460/623/products/whatsapp-image-2026-08-08-at-13-14-28-1-261bc2cbc191a5373d17871858312719-480-0.webp",
+    "category": "clothing"
+  },
+  {
+    "id": "362016861",
+    "name": "Colete Denim Art luxo alfaiataria — Dressed/Look completo",
+    "price": "R$ 290,90",
+    "url": "https://dressedbrand2.lojavirtualnuvem.com.br/produtos/colete-denim-art-luxo-alfaiataria-dressed-look-completo-1arr6/",
+    "image": "https://dcdn-us.mitiendanube.com/stores/007/460/623/products/whatsapp-image-2026-08-08-at-13-14-27-d8b836592e2a0ca13117871854945875-480-0.webp",
+    "category": "clothing"
+  },
+  {
+    "id": "362015230",
+    "name": "Blazer Midnight Couture — Dressed",
+    "price": "R$ 280,90",
+    "url": "https://dressedbrand2.lojavirtualnuvem.com.br/produtos/blazer-midnight-couture-dressed-1e4el/",
+    "image": "https://dcdn-us.mitiendanube.com/stores/007/460/623/products/whatsapp-image-2026-08-08-at-13-14-27-3-3cf8686a5a5ae46fda17871854144010-480-0.webp",
+    "category": "clothing"
+  },
+  {
+    "id": "362014492",
+    "name": "Blazer Tailored Art — Dressed",
+    "price": "R$ 380,90",
+    "url": "https://dressedbrand2.lojavirtualnuvem.com.br/produtos/blazer-tailored-art-dressed-147jf/",
+    "image": "https://dcdn-us.mitiendanube.com/stores/007/460/623/products/whatsapp-image-2026-08-08-at-13-14-27-2-3f6ecc3582cef8714b17871852544297-480-0.webp",
+    "category": "clothing"
+  },
+  {
+    "id": "362013620",
+    "name": "Vestido Denim Reconstructed — Dressed",
+    "price": "R$ 280,90",
+    "url": "https://dressedbrand2.lojavirtualnuvem.com.br/produtos/vestido-denim-reconstructed-dressed-19kkr/",
+    "image": "https://dcdn-us.mitiendanube.com/stores/007/460/623/products/whatsapp-image-2026-08-08-at-13-14-27-1-3500994c4e58e7263417871851393690-480-0.webp",
+    "category": "clothing"
+  },
+  {
+    "id": "362012726",
+    "name": "Vestido Knit Destroyed Denim",
+    "price": "R$ 180,90",
+    "url": "https://dressedbrand2.lojavirtualnuvem.com.br/produtos/vestido-knit-destroyed-denim-axlc2/",
+    "image": "https://dcdn-us.mitiendanube.com/stores/007/460/623/products/whatsapp-image-2026-08-08-at-13-14-26-b1e7f5aca2407517e717871849217817-480-0.webp",
+    "category": "clothing"
+  },
+  {
+    "id": "362011780",
+    "name": "Vestido Jeans Desconstruído com Franjas e Cintura Estruturada",
+    "price": "R$ 280,90",
+    "url": "https://dressedbrand2.lojavirtualnuvem.com.br/produtos/vestido-jeans-desconstruido-com-franjas-e-cintura-estruturada-1uptq/",
+    "image": "https://dcdn-us.mitiendanube.com/stores/007/460/623/products/whatsapp-image-2026-08-08-at-13-14-26-2-8f79429261450d7cce17871848111642-480-0.webp",
+    "category": "clothing"
+  },
+  {
+    "id": "362011095",
+    "name": "Jaqueta Jeans com Saia de Franjas e Cinto Decorativo - look completo",
+    "price": "R$ 295,55",
+    "url": "https://dressedbrand2.lojavirtualnuvem.com.br/produtos/jaqueta-jeans-com-saia-de-franjas-e-cinto-decorativo-look-completo-1gpt7/",
+    "image": "https://dcdn-us.mitiendanube.com/stores/007/460/623/products/whatsapp-image-2026-07-29-at-11-27-36-2ab87cc0ff82e7d72717871841478347-480-0.webp",
+    "category": "clothing"
+  },
+  {
+    "id": "362009309",
+    "name": "Moda Artesanal em Jeans Desconstruído – Azul",
+    "price": "R$ 275,55",
+    "url": "https://dressedbrand2.lojavirtualnuvem.com.br/produtos/moda-artesanal-em-jeans-desconstruido-azul-1p1r2/",
+    "image": "https://dcdn-us.mitiendanube.com/stores/007/460/623/products/whatsapp-image-2026-07-29-at-11-27-36-2ab87cc0ff82e7d72717871841478347-480-0.webp",
+    "category": "clothing"
   }
 ]
