@@ -4,9 +4,9 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "MAY CASTING DESK — Plataforma de castings da May Company" },
+      { title: "May Company — Plataforma de castings da May Company" },
       { name: "description", content: "Cadastro de modelos, castings abertos e privados, seleção e bookings da May Company." },
-      { property: "og:title", content: "MAY CASTING DESK" },
+      { property: "og:title", content: "May Company" },
       { property: "og:description", content: "Cadastro de modelos, castings, seleção e bookings da May Company." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -25,7 +25,7 @@ function Index() {
       <main className="mx-auto max-w-6xl px-5">
         <section className="grid gap-10 border-t border-foreground pt-10 pb-20 md:grid-cols-12 md:pt-16">
           <div className="md:col-span-8">
-            <p className="eyebrow mb-6">May Company · Casting Desk</p>
+            <p className="eyebrow mb-6">May Company</p>
             <h1 className="text-6xl leading-[0.9] sm:text-8xl">
               O casting,<br /><em className="text-accent">em ordem.</em>
             </h1>
