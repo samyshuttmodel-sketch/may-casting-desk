@@ -126,11 +126,20 @@ export function MediaManager({ modelId, editable = true }: { modelId: string; ed
       for (const f of Array.from(files)) {
         const isVideo = targetKind.startsWith("video");
         const isComposite = targetKind === "composite";
+        const extension = f.name.split(".").pop()?.toLowerCase() ?? "";
+        const compositeTypes: Record<string, string> = {
+          jpg: "image/jpeg",
+          jpeg: "image/jpeg",
+          png: "image/png",
+          webp: "image/webp",
+          pdf: "application/pdf",
+        };
+        const compositeContentType = compositeTypes[extension];
         if (isVideo && !f.type.startsWith("video/")) throw new Error("Esta categoria aceita somente arquivos de vídeo.");
-        if (isComposite && !f.type.startsWith("image/") && f.type !== "application/pdf") {
-          throw new Error("Composite: envie uma imagem (JPG, PNG ou WEBP) ou um arquivo PDF.");
+        if (isComposite && !compositeContentType) {
+          throw new Error("Composite: envie JPG, JPEG, PNG, WEBP ou PDF.");
         }
-        if (!isVideo && !f.type.startsWith("image/") && f.type !== "application/pdf") {
+        if (!isComposite && !isVideo && !f.type.startsWith("image/") && f.type !== "application/pdf") {
           throw new Error("Formato não aceito. Envie uma imagem ou PDF.");
         }
         if (f.size > 50 * 1024 * 1024) throw new Error("O arquivo ultrapassa o limite de 50 MB.");
@@ -147,7 +156,7 @@ export function MediaManager({ modelId, editable = true }: { modelId: string; ed
           for (let attempt = 0; ; attempt++) {
             try {
               up = await supabase.storage.from("model-media").upload(path, f, {
-                contentType: f.type || "application/octet-stream",
+                contentType: isComposite ? compositeContentType : (f.type || "application/octet-stream"),
                 upsert: false,
               });
               break;
