@@ -19,13 +19,13 @@ function Index() {
   return (
     <div className="min-h-screen bg-background">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-6">
-        <span className="font-display text-xl tracking-[0.18em]">MAY</span>
+        <img src="/may-company-logo.svg" alt="May Company — Agência, Produção e Booking" className="h-auto w-44 sm:w-52" />
         <Link to="/auth" className="eyebrow hover:text-foreground">Entrar</Link>
       </header>
       <main className="mx-auto max-w-6xl px-5">
         <section className="grid gap-10 border-t border-foreground pt-10 pb-20 md:grid-cols-12 md:pt-16">
           <div className="md:col-span-8">
-            <p className="eyebrow mb-6">May Company</p>
+            <p className="eyebrow mb-6">AGÊNCIA • PRODUÇÃO • BOOKING</p>
             <h1 className="text-6xl leading-[0.9] sm:text-8xl">
               O casting,<br /><em className="text-accent">em ordem.</em>
             </h1>
