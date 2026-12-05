@@ -34,8 +34,8 @@ O projeto principal `dressedbrand` não deve ser alterado até a validação fin
 
 - Confirmar a renderização de todas as imagens e do logotipo.
 - Testar os links individuais de todos os produtos.
-- Conferir menu, filtros e navegação em telas móveis.
-- Realizar teste de compra na Nuvemshop até a etapa anterior ao pagamento, sem concluir pedido real.
+- Menu móvel e filtro de categoria ÓCULOS testados em viewport de 390 px; o filtro exibiu exatamente os 2 produtos dessa categoria.
+- Pendente: adicionar produto ao carrinho e avançar até a etapa anterior ao pagamento, sem concluir pedido real.
 - Validar preços e estoque no checkout.
 
 
