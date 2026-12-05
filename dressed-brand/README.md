@@ -37,3 +37,8 @@ O projeto principal `dressedbrand` não deve ser alterado até a validação fin
 - Conferir menu, filtros e navegação em telas móveis.
 - Realizar teste de compra na Nuvemshop até a etapa anterior ao pagamento, sem concluir pedido real.
 - Validar preços e estoque no checkout.
+
+
+## Preview isolada
+
+A prévia é publicada no projeto Cloudflare Pages `dressedbrand-preview`, conectado exclusivamente à branch `feature/dressed-brand-storefront`. O projeto Pages de produção `dressedbrand` permanece separado.
