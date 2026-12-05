@@ -22,7 +22,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export const Route = createFileRoute("/_authenticated/castings/$id")({
-  head: () => ({ meta: [{ title: "Detalhe do casting — MAY CASTING DESK" }, { name: "description", content: "Detalhes, inscrições, convites e shortlist do casting." }, { property: "og:title", content: "Detalhe do casting — MAY CASTING DESK" }, { property: "og:description", content: "Detalhes, inscrições, convites e shortlist do casting." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Detalhe do casting — May Company" }, { name: "description", content: "Detalhes, inscrições, convites e shortlist do casting." }, { property: "og:title", content: "Detalhe do casting — May Company" }, { property: "og:description", content: "Detalhes, inscrições, convites e shortlist do casting." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: CastingPage,
 });
 

@@ -83,10 +83,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "MAY CASTING DESK — May Company" },
+      { title: "May Company — May Company" },
       { name: "description", content: "Gestão de modelos, castings e bookings da May Company." },
       { name: "author", content: "May Company" },
-      { property: "og:title", content: "MAY CASTING DESK" },
+      { property: "og:title", content: "May Company" },
       { property: "og:description", content: "Gestão de modelos, castings e bookings da May Company." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

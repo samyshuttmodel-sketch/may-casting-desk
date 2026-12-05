@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/_authenticated/castings/")({
-  head: () => ({ meta: [{ title: "Castings — MAY CASTING DESK" }, { name: "description", content: "Castings abertos e privados." }, { property: "og:title", content: "Castings" }, { property: "og:description", content: "Castings abertos e privados." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Castings — May Company" }, { name: "description", content: "Castings abertos e privados." }, { property: "og:title", content: "Castings" }, { property: "og:description", content: "Castings abertos e privados." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Castings,
 });
 

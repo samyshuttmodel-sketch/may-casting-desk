@@ -8,7 +8,7 @@ import { fmtDate } from "@/lib/model-utils";
 import { EmptyState, PageHeader, Tag } from "@/components/app/ui-bits";
 import { Button } from "@/components/ui/button";
 
-export const Route=createFileRoute("/_authenticated/calendario")({head:()=>({meta:[{ property: "og:title", content: "Calendário — MAY CASTING DESK" }, { property: "og:description", content: "Datas de castings e bookings da May Company." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "description", content: "Datas de castings e bookings da May Company." }, {title:"Calendário — MAY CASTING DESK"}]}),component:Calendar});
+export const Route=createFileRoute("/_authenticated/calendario")({head:()=>({meta:[{ property: "og:title", content: "Calendário — May Company" }, { property: "og:description", content: "Datas de castings e bookings da May Company." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "description", content: "Datas de castings e bookings da May Company." }, {title:"Calendário — May Company"}]}),component:Calendar});
 const dateKey=(d:Date)=>{const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return y+"-"+m+"-"+day;};
 type B=Booking&{models:{full_name:string;artistic_name:string|null}|null};
 function Calendar(){
