@@ -37,7 +37,7 @@ function Ficha() {
   const { data: parts } = useSuspenseQuery(allParticipantsQuery());
   if (!m) return <EmptyState title="Modelo não encontrado"><Link to="/modelos" className="underline">Voltar ao banco</Link></EmptyState>;
   const age = calcAge(m.birth_date);
-  const comp = profileCompleteness(m, media.map((x) => x.kind));
+  const comp = profileCompleteness(m, media.map((x) => x.kind), media.filter((x) => x.kind === "polaroid").map((x) => x.path));
   const history = parts.filter((p) => p.model_id === m.id);
   const row = (l: string, v: React.ReactNode) => (
     <div className="grid grid-cols-[8rem_minmax(0,1fr)] gap-2 border-b border-border py-2 text-sm"><span className="text-muted-foreground">{l}</span><span className="min-w-0 break-words">{v ?? "—"}</span></div>
@@ -54,7 +54,7 @@ function Ficha() {
       <div className="grid gap-10 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <aside className="space-y-6">
           <SignedImage path={m.avatar_path} alt={m.full_name} className="aspect-[3/4] w-full" />
-          <ReviewPanel model={m} onDeleted={() => navigate({ to: "/modelos/" })} />
+          <ReviewPanel model={m} polaroidPaths={media.filter((x) => x.kind === "polaroid").map((x) => x.path)} onDeleted={() => navigate({ to: "/modelos/" })} />
         </aside>
         <Tabs defaultValue="dados">
           <TabsList className="mb-6 flex-wrap">
@@ -104,7 +104,7 @@ function Ficha() {
   );
 }
 
-function ReviewPanel({ model: m, onDeleted }: { model: Model; onDeleted: () => void }) {
+function ReviewPanel({ model: m, polaroidPaths, onDeleted }: { model: Model; polaroidPaths: string[]; onDeleted: () => void }) {
   const qc = useQueryClient();
   const [notes, setNotes] = useState(m.review_notes ?? "");
   const [minorOk, setMinorOk] = useState(m.minor_reviewed);
@@ -113,6 +113,14 @@ function ReviewPanel({ model: m, onDeleted }: { model: Model; onDeleted: () => v
   const minor = isMinor(m.birth_date);
 
   async function act(action: ReviewAction) {
+    if (action === "aprovado") {
+      const requiredSlots = ["front-face", "full-body", "half-body", "smiling"];
+      const missing = requiredSlots.filter((slot) => !polaroidPaths.some((path) => path.includes(`/polaroid/${slot}-`)));
+      if (missing.length) {
+        toast.error("Para aprovar, envie as quatro polaroids obrigatórias: rosto de frente, corpo inteiro, meio corpo e rosto sorrindo.");
+        return;
+      }
+    }
     const err = validateReview(action, notes, m, minorOk);
     if (err) { toast.error(err); return; }
     setBusy(true);
