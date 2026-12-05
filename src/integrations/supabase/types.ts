@@ -509,7 +509,6 @@ export type Database = {
           city: string | null
           created_at: string
           data_consent: boolean
-          data_consent_at: string | null
           dress_size: string | null
           full_name: string
           gender: string | null
@@ -546,7 +545,6 @@ export type Database = {
           city?: string | null
           created_at?: string
           data_consent?: boolean
-          data_consent_at?: string | null
           dress_size?: string | null
           full_name: string
           gender?: string | null
