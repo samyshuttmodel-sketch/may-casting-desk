@@ -18,7 +18,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/_authenticated/bookings/$id")({
-  head: () => ({ meta: [{ property: "og:title", content: "Booking — MAY CASTING DESK" }, { property: "og:description", content: "Detalhes do trabalho." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "Booking — MAY CASTING DESK" }, { name: "description", content: "Detalhes do trabalho." }] }),
+  head: () => ({ meta: [{ property: "og:title", content: "Booking — May Company" }, { property: "og:description", content: "Detalhes do trabalho." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "Booking — May Company" }, { name: "description", content: "Detalhes do trabalho." }] }),
   component: BookingDetail,
 });
 
