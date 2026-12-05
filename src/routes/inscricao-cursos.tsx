@@ -79,6 +79,10 @@ function CourseEnrollmentPage() {
                     ))}
                   </ul>
                 </div>
+                <div className="mt-6 border-t border-border pt-4 text-sm leading-relaxed text-muted-foreground">
+                  <p className="font-medium text-foreground">Reposição de aulas</p>
+                  <p className="mt-2">Em caso de falta, o aluno pode repor a aula. Cada aula de reposição é paga; consulte o valor com a equipe.</p>
+                </div>
                 {item.kind === "international" ? (
                   <Button asChild className="mt-8 w-full">
                     <a href={INTERNATIONAL_FORM_URL} target="_blank" rel="noopener noreferrer">
