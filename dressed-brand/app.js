@@ -61,3 +61,5 @@ fetch("./products.json")
   });
 const year = document.querySelector("#year");
 if (year) year.textContent = String(new Date().getFullYear());
+
+// Catalog cards always link to the corresponding official Nuvemshop product page.
