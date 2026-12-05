@@ -15,10 +15,10 @@ export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { mode?: "signup" } => (s["mode"] === "signup" ? { mode: "signup" } : {}),
   head: () => ({
     meta: [
-      { title: "Entrar — MAY CASTING DESK" },
-      { name: "description", content: "Acesse ou crie sua conta no MAY CASTING DESK." },
-      { property: "og:title", content: "Entrar — MAY CASTING DESK" },
-      { property: "og:description", content: "Acesse ou crie sua conta no MAY CASTING DESK." },
+      { title: "Entrar — May Company" },
+      { name: "description", content: "Acesse ou crie sua conta no May Company." },
+      { property: "og:title", content: "Entrar — May Company" },
+      { property: "og:description", content: "Acesse ou crie sua conta no May Company." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -90,7 +90,7 @@ function AuthPage() {
     <div className="grid min-h-screen md:grid-cols-2">
       <div className="hidden flex-col justify-between bg-primary p-10 text-primary-foreground md:flex">
         <span className="font-display text-xl tracking-[0.18em]">MAY</span>
-        <p className="font-display text-5xl leading-tight">Casting<br />Desk</p>
+        <p className="font-display text-5xl leading-tight">May<br />Company</p>
         <p className="text-xs opacity-70">Seus documentos ficam em armazenamento privado e só a equipe autorizada pode abri-los.</p>
       </div>
       <div className="flex items-center justify-center px-5 py-12">
