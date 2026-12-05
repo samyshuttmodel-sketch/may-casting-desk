@@ -3,6 +3,7 @@ import { isMinor } from "@/lib/model-utils";
 export type PortfolioModelLike = {
   status: string;
   data_consent: boolean;
+  data_consent_at: string | null;
   birth_date: string | null;
   guardian_consent: boolean;
   guardian_consent_at: string | null;
@@ -12,7 +13,7 @@ export type PortfolioModelLike = {
 /** Returns a blocking reason (internal, staff-only) or null when a link may be created. */
 export function portfolioBlockReason(m: PortfolioModelLike, today = new Date()): string | null {
   if (m.status !== "aprovado") return "Somente modelos aprovados podem ter portfólio compartilhado.";
-  if (!m.data_consent) return "O modelo ainda não possui autorização de uso de dados registrada.";
+  if (!m.data_consent || !m.data_consent_at) return "O modelo ainda não possui autorização de uso de dados registrada com data.";
   if (isMinor(m.birth_date, today) && (!m.guardian_consent || !m.guardian_consent_at || !m.minor_reviewed))
     return "Menor de idade: é preciso consentimento registrado do responsável e revisão da equipe antes de compartilhar.";
   return null;
