@@ -10,6 +10,16 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
+  nitro: {
+    cloudflare: {
+      wrangler: {
+        // Cloudflare's preview command requires this block in the
+        // generated Wrangler configuration. Keep it empty unless preview-only
+        // bindings are intentionally configured.
+        previews: {},
+      },
+    },
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
