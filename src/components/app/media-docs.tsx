@@ -9,7 +9,20 @@ import { Button } from "@/components/ui/button";
 import { Tag, selectClass, statusTone } from "./ui-bits";
 
 function MediaThumb({ path, isVideo }: { path: string; isVideo: boolean }) {
-  const { data } = useQuery(signedUrlQuery("model-media", path));
+  const { data, isError, refetch, isFetching } = useQuery({
+    ...signedUrlQuery("model-media", path),
+    retry: 2,
+  });
+  if (isError) {
+    return (
+      <div className="flex aspect-[3/4] w-full flex-col items-center justify-center gap-2 bg-muted p-2 text-center">
+        <span className="text-xs text-muted-foreground">Não foi possível carregar este arquivo.</span>
+        <button type="button" className="text-xs underline" disabled={isFetching} onClick={() => refetch()}>
+          {isFetching ? "Tentando novamente…" : "Tentar novamente"}
+        </button>
+      </div>
+    );
+  }
   if (!data) return <div className="aspect-[3/4] w-full animate-pulse bg-muted" />;
   return isVideo ? (
     <video src={data} controls preload="none" className="aspect-[3/4] w-full bg-muted object-cover" />
@@ -52,18 +65,31 @@ export function MediaManager({ modelId, editable = true }: { modelId: string; ed
     try {
       for (const f of Array.from(files)) {
         const isVideo = targetKind.startsWith("video");
-        if (isVideo && !f.type.startsWith("video/")) throw new Error("Envie um arquivo de vídeo.");
-        if (!isVideo && !f.type.startsWith("image/") && f.type !== "application/pdf") throw new Error("Envie imagens (ou PDF para composite).");
+        const isComposite = targetKind === "composite";
+        if (isVideo && !f.type.startsWith("video/")) throw new Error("Esta categoria aceita somente arquivos de vídeo.");
+        if (isComposite && !f.type.startsWith("image/") && f.type !== "application/pdf") {
+          throw new Error("Composite: envie uma imagem (JPG, PNG ou WEBP) ou um arquivo PDF.");
+        }
+        if (!isVideo && !f.type.startsWith("image/") && f.type !== "application/pdf") {
+          throw new Error("Formato não aceito. Envie uma imagem ou PDF.");
+        }
+        if (f.size > 50 * 1024 * 1024) throw new Error("O arquivo ultrapassa o limite de 50 MB.");
         const path = `${modelId}/${targetKind}/${safeFileName(f.name)}`;
-        const up = await supabase.storage.from("model-media").upload(path, f, { contentType: f.type });
-        if (up.error) throw up.error;
+        const up = await supabase.storage.from("model-media").upload(path, f, { contentType: f.type || "application/octet-stream", upsert: false });
+        if (up.error) throw new Error(up.error.message);
         const { error } = await supabase.from("model_media").insert({ model_id: modelId, kind: targetKind, path });
-        if (error) throw error;
+        if (error) {
+          await supabase.storage.from("model-media").remove([path]);
+          throw new Error(error.message);
+        }
       }
       toast.success("Material enviado.");
       qc.invalidateQueries({ queryKey: ["media", modelId] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Falha no envio.");
+      const message = e instanceof TypeError && /fetch/i.test(e.message)
+        ? "Falha de conexão com o armazenamento. Verifique a internet e tente novamente. Se persistir, a conexão do Supabase precisa ser verificada."
+        : e instanceof Error ? e.message : "Falha no envio.";
+      toast.error(message);
     } finally { setBusy(false); }
   }
 
