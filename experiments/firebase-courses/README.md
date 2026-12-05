@@ -10,6 +10,12 @@
 - Consent is only a required boolean assertion in this prototype. It does **not** verify a guardian's identity, authority, signature, or actual informed consent. The test fixtures use fictitious values only.
 - Read/list/update still require the `course_staff` custom claim bound to the authenticated UID; deletes and all direct creates are denied. Tokens in tests are synthetic emulator tokens, not verified production identities or a model for issuing real claims.
 
+## Date-of-birth and list semantics (experiment)
+
+`birth_date` is treated as a Gregorian civil date (`YYYY-MM-DD`), and the age check uses the current calendar date in the IANA zone `America/Sao_Paulo`, not the host's UTC date or machine timezone. Assumption at the birthday boundary: the new age applies starting at local midnight; therefore, for example, `2026-12-04T02:59:59.999Z` is still December 3 in São Paulo and `2026-12-04T03:00:00.000Z` is already December 4 (BRT, UTC−3). This is a date-only rule, with no birth time or birthplace. For a February 29 birthday in a non-leap year, the month/day comparison makes the age advance on March 1.
+
+`listEnrollments` follows Firestore REST `nextPageToken` values with `pageSize=1000` and accumulates every page. An HTTP failure, malformed response/document, repeated token, or more than 1,000 pages rejects the entire operation; it never returns a partial array as if complete. The page ceiling is a fail-closed resource guard. Synthetic unit tests exercise multiple pages, later-page failure, malformed results, and token cycles; these tests do not access a Firebase service.
+
 ## Prototype anti-abuse controls and limits
 
 The mediator has an in-memory fixed-window limiter (default: 5 requests per 60 seconds per actual loopback socket peer), ignores forwarded-IP headers, caps request bodies at 16 KiB, and caps limiter keys at 10,000. The synchronous Map update is concurrency-tested in one Node process. This is a **single-instance prototype only**: counters reset on restart, do not coordinate between processes/hosts, and do not prevent local resource exhaustion or abuse against a public service. Loopback restriction means it is not a public service. Do not describe this as production rate limiting or bot protection.
