@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- finance_entries is created in the connected Supabase project and is not yet in generated client types. */
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
