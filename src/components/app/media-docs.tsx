@@ -192,7 +192,14 @@ export function MediaManager({ modelId, editable = true }: { modelId: string; ed
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6">
                 {items.map((item) => (
                   <div key={item.id} className="group relative">
-                    {item.path.endsWith(".pdf") ? <div className="flex aspect-[3/4] items-center justify-center bg-muted text-xs">PDF</div> : <MediaThumb path={item.path} isVideo={key.startsWith("video")} />}
+                    {item.path.toLowerCase().endsWith(".pdf") ? (
+                      <div className="flex aspect-[3/4] items-center justify-center bg-muted text-xs">PDF</div>
+                    ) : (
+                      <MediaThumb
+                        path={item.path}
+                        isVideo={/\.(mp4|webm|mov|m4v|ogg)$/i.test(item.path)}
+                      />
+                    )}
                     {key.startsWith("video") && <Play className="pointer-events-none absolute top-2 left-2 size-4 text-primary-foreground" />}
                     {editable && <button onClick={() => remove(item.id, item.path)} aria-label="Remover" className="absolute top-1 right-1 bg-background/90 p-1"><Trash2 className="size-3.5" /></button>}
                   </div>
