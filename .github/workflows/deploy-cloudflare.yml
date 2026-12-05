@@ -40,8 +40,9 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: 8b8ec323182177c288444a5182b9a706
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" || (echo "::error::Missing GitHub Actions secret CLOUDFLARE_API_TOKEN" && exit 1)
-          bunx --yes wrangler@4 deploy .output/server/index.mjs \
-            --assets .output/public \
+          cd .output/server
+          bunx --yes wrangler@4 deploy index.mjs \
+            --assets ../public \
             --name may-casting-desk-v2 \
             --compatibility-date 2026-12-05 \
             --compatibility-flags nodejs_compat
