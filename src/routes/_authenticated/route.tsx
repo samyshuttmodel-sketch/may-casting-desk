@@ -87,7 +87,7 @@ function Shell() {
         <div className="mb-8 flex items-center justify-between">
           <Link to="/painel" className="leading-none">
             <span className="font-display text-2xl tracking-[0.18em]">MAY</span>
-            <span className="eyebrow block">Casting Desk</span>
+            <span className="eyebrow block">May Company</span>
           </Link>
           <button className="lg:hidden" onClick={() => setOpen(false)} aria-label="Fechar menu"><X className="size-5" /></button>
         </div>
