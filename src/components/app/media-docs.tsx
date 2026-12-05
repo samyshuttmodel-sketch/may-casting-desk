@@ -11,23 +11,57 @@ import { Tag, selectClass, statusTone } from "./ui-bits";
 function MediaThumb({ path, isVideo }: { path: string; isVideo: boolean }) {
   const { data, isError, refetch, isFetching } = useQuery({
     ...signedUrlQuery("model-media", path),
-    retry: 2,
+    retry: (failureCount, error) =>
+      failureCount < (error instanceof TypeError ? 4 : 2),
+    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 8000),
   });
-  if (isError) {
+  const [mediaLoadFailed, setMediaLoadFailed] = useState(false);
+  const [refreshingUrl, setRefreshingUrl] = useState(false);
+
+  async function retryMedia() {
+    setMediaLoadFailed(false);
+    setRefreshingUrl(true);
+    try {
+      await refetch({ cancelRefetch: true });
+    } finally {
+      setRefreshingUrl(false);
+    }
+  }
+
+  if (isError || mediaLoadFailed) {
     return (
       <div className="flex aspect-[3/4] w-full flex-col items-center justify-center gap-2 bg-muted p-2 text-center">
-        <span className="text-xs text-muted-foreground">Não foi possível carregar este arquivo.</span>
-        <button type="button" className="text-xs underline" disabled={isFetching} onClick={() => refetch()}>
-          {isFetching ? "Tentando novamente…" : "Tentar novamente"}
+        <span className="text-xs text-muted-foreground">
+          {isError ? "Não foi possível acessar este arquivo." : "O arquivo não abriu. O link pode ter expirado."}
+        </span>
+        <button
+          type="button"
+          className="text-xs underline"
+          disabled={isFetching || refreshingUrl}
+          onClick={() => void retryMedia()}
+        >
+          {isFetching || refreshingUrl ? "Tentando novamente…" : "Atualizar arquivo"}
         </button>
       </div>
     );
   }
   if (!data) return <div className="aspect-[3/4] w-full animate-pulse bg-muted" />;
   return isVideo ? (
-    <video src={data} controls preload="none" className="aspect-[3/4] w-full bg-muted object-cover" />
+    <video
+      src={data}
+      controls
+      preload="none"
+      onError={() => setMediaLoadFailed(true)}
+      className="aspect-[3/4] w-full bg-muted object-cover"
+    />
   ) : (
-    <img src={data} alt="" loading="lazy" className="aspect-[3/4] w-full object-cover" />
+    <img
+      src={data}
+      alt=""
+      loading="lazy"
+      onError={() => setMediaLoadFailed(true)}
+      className="aspect-[3/4] w-full object-cover"
+    />
   );
 }
 
