@@ -4,7 +4,7 @@ import type { Database } from "@/integrations/supabase/types";
 
 // Type contract for the course_enrollments table created by the Supabase migration.
 // Public submissions are insert-only; staff review is protected by database RLS.
-type EnrollmentInsert = {
+export type EnrollmentInsert = {
   full_name: string;
   birth_date: string;
   email: string;

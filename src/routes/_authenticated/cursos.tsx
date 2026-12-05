@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { courseEnrollmentClient, type Enrollment } from "@/lib/course-enrollments";
+import { courseEnrollmentGateway } from "@/lib/course-enrollment-gateway";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { BookOpen, GraduationCap, Users, ExternalLink } from "lucide-react";
@@ -35,8 +35,8 @@ const programs = [
 function Courses() {
   const session = useSession();
   const qc = useQueryClient();
-  const { data: enrollments = [], error: enrollmentError } = useQuery({ queryKey: ["course-enrollments"], enabled: session.isStaff, queryFn: async () => { const { data, error } = await courseEnrollmentClient.from("course_enrollments").select("*").order("created_at", { ascending: false }); if (error) throw error; return (data ?? []) as Enrollment[]; } });
-  async function changeStatus(id: string, status: string) { const { error } = await courseEnrollmentClient.from("course_enrollments").update({ status }).eq("id", id); if (error) { toast.error(error.message); return; } await qc.invalidateQueries({ queryKey: ["course-enrollments"] }); toast.success("Situação atualizada."); }
+  const { data: enrollments = [], error: enrollmentError } = useQuery({ queryKey: ["course-enrollments"], enabled: session.isStaff, queryFn: () => courseEnrollmentGateway.list() });
+  async function changeStatus(id: string, status: string) { try { await courseEnrollmentGateway.updateStatus(id, status); await qc.invalidateQueries({ queryKey: ["course-enrollments"] }); toast.success("Situação atualizada."); } catch (error) { toast.error(error instanceof Error ? error.message : "Não foi possível atualizar a inscrição."); } }
   if (!session.isStaff) return <Restricted />;
 
   return (
