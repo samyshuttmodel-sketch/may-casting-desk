@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm_production:
-        description: Type APPLY to install the core schema and apply portfolio, course, and message-template migrations
+        description: Type APPLY to install the core schema and apply portfolio, course, and message-template, and finance-ledger migrations
         required: true
         type: string
 
@@ -92,6 +92,12 @@ jobs:
         run: |
           psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261205000100_expand_message_templates.sql
 
+      - name: Apply admin finance ledger migration (idempotent)
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f drizzle/migrations/0004_admin_finance_ledger.sql
+
 
       - name: Verify installed schema, RLS and policies
         env:
@@ -119,6 +125,17 @@ jobs:
             if to_regclass('public.model_portfolio_shares') is null
               or to_regclass('public.model_portfolio_share_media') is null then
               raise exception 'Verification failed: private portfolio tables are missing.';
+            end if;
+            if to_regclass('public.finance_entries') is null then
+              raise exception 'Verification failed: public.finance_entries does not exist.';
+            end if;
+            if not coalesce((select relrowsecurity from pg_class where oid = to_regclass('public.finance_entries')), false) then
+              raise exception 'Verification failed: RLS is not enabled for finance_entries.';
+            end if;
+            select count(*) into policy_total from pg_policies
+              where schemaname = 'public' and tablename = 'finance_entries';
+            if policy_total < 4 then
+              raise exception 'Verification failed: expected 4 finance_entries policies, found %.', policy_total;
             end if;
           end $$;
 
