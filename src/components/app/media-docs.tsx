@@ -80,7 +80,7 @@ export function MediaManager({ modelId, editable = true }: { modelId: string; ed
 
   return (
     <div className="space-y-6">
-      {editable && kind === "polaroid" ? (
+      {kind === "polaroid" ? (
         <section className="space-y-4">
           <div>
             <p className="eyebrow">4 polaroids obrigatórias</p>
@@ -93,7 +93,7 @@ export function MediaManager({ modelId, editable = true }: { modelId: string; ed
                 <div key={slot.key} className="space-y-2 border border-border p-3">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-sm font-medium">{slot.label}</p>
-                    <Tag tone={item ? "success" : "warning"}>{item ? "Enviada" : "Obrigatória"}</Tag>
+                    <Tag tone={item ? "ok" : "warn"}>{item ? "Enviada" : "Obrigatória"}</Tag>
                   </div>
                   <p className="text-xs text-muted-foreground">{slot.instruction}</p>
                   {item ? (
