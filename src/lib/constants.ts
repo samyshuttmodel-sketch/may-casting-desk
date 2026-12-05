@@ -34,6 +34,17 @@ export const MEDIA_KINDS: Record<string, string> = {
   polaroid: "Polaroids", profissional: "Fotos profissionais", composite: "Composite",
   video_apresentacao: "Vídeo de apresentação", video_passarela: "Vídeo de passarela",
 };
+export const POLAROID_SLOTS = [
+  { key: "front-face", label: "Rosto de frente", instruction: "Rosto de frente, expressão neutra, sem sorrir." },
+  { key: "full-body", label: "Corpo inteiro", instruction: "Foto de frente, mostrando o corpo inteiro." },
+  { key: "half-body", label: "Meio corpo", instruction: "Foto de frente, enquadrada da cintura para cima." },
+  { key: "smiling", label: "Rosto sorrindo", instruction: "Rosto de frente, com sorriso natural." },
+] as const;
+
+export function getPolaroidSlot(path: string) {
+  return POLAROID_SLOTS.find((slot) => path.includes(`/polaroid/${slot.key}-`)) ?? null;
+}
+
 export const DOC_KINDS: Record<string, string> = {
   rg: "RG", cpf: "CPF", drt: "DRT", passaporte: "Passaporte", alvara: "Alvará judicial",
   autorizacao: "Autorização do responsável", contrato: "Contrato", outro: "Outro",
