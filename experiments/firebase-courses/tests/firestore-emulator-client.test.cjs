@@ -69,6 +69,16 @@ test('valida modalidades, faixa etária e consentimentos', () => {
   assert.throws(() => validateEnrollment(adultEnrollment({ birth_date: '2024-02-30' }), fixedNow), /data válida/);
 });
 
+test('calcula idade pela data civil em America/Sao_Paulo, inclusive na virada da meia-noite', () => {
+  const beforeBirthdayMidnight = () => new Date('2026-12-04T02:59:59.999Z'); // 23:59:59.999 de 03/12 em São Paulo
+  const atBirthdayMidnight = () => new Date('2026-12-04T03:00:00.000Z'); // 00:00:00 de 04/12 em São Paulo
+  const birthdayAdult = adultEnrollment({ birth_date: '2008-12-04' });
+  assert.throws(() => validateEnrollment(birthdayAdult, beforeBirthdayMidnight), /idade mínima/);
+  assert.equal(validateEnrollment(birthdayAdult, atBirthdayMidnight).course_track, 'adults');
+  assert.equal(validateEnrollment(kidEnrollment({ birth_date: '2008-12-04' }), beforeBirthdayMidnight).course_track, 'kids_teens');
+  assert.throws(() => validateEnrollment(kidEnrollment({ birth_date: '2008-12-04' }), atBirthdayMidnight), /5 a 17/);
+});
+
 test('rejeita credenciais administrativas óbvias e exige token fornecido', async () => {
   const client = new FirestoreCoursesEmulator({ fetchImpl: async () => fakeResponse({ documents: [] }), now: fixedNow });
   await assert.rejects(client.listEnrollments(), /Forneça um token/);
@@ -103,6 +113,54 @@ test('bloqueia escrita direta e mantém operações staff no fake HTTP', async (
   assert.equal(calls[0].url.pathname.endsWith('/course_enrollments'), true);
   assert.equal(calls[1].url.searchParams.getAll('updateMask.fieldPaths').join(','), 'status,updated_at');
   assert.equal(JSON.parse(calls[1].init.body).fields.status.stringValue, 'contatado');
+});
+
+test('listagem segue todas as páginas e repassa pageToken sem truncar documentos', async () => {
+  const requests = [];
+  const client = new FirestoreCoursesEmulator({
+    fetchImpl: async url => {
+      const parsed = new URL(url);
+      requests.push(parsed);
+      assert.equal(parsed.searchParams.get('pageSize'), '1000');
+      if (!parsed.searchParams.has('pageToken')) {
+        return fakeResponse({ documents: [{ name: 'synthetic/1' }, { name: 'synthetic/2' }], nextPageToken: 'opaque token/2' });
+      }
+      assert.equal(parsed.searchParams.get('pageToken'), 'opaque token/2');
+      return fakeResponse({ documents: [{ name: 'synthetic/3' }, { name: 'synthetic/4' }] });
+    },
+  });
+  const documents = await client.listEnrollments('token-usuario-ficticio');
+  assert.deepEqual(documents.map(document => document.name), ['synthetic/1', 'synthetic/2', 'synthetic/3', 'synthetic/4']);
+  assert.equal(requests.length, 2);
+  assert.equal(requests[0].pathname, requests[1].pathname);
+});
+
+test('listagem falha sem devolver lista parcial se uma página subsequente der erro ou vier inválida', async t => {
+  await t.test('erro HTTP na página seguinte', async () => {
+    let calls = 0;
+    const client = new FirestoreCoursesEmulator({ fetchImpl: async () => {
+      calls += 1;
+      return calls === 1
+        ? fakeResponse({ documents: [{ name: 'synthetic/1' }], nextPageToken: 'next' })
+        : fakeResponse({ error: 'synthetic failure' }, 503);
+    } });
+    await assert.rejects(client.listEnrollments('token-usuario-ficticio'), /HTTP 503/);
+    assert.equal(calls, 2);
+  });
+  await t.test('documentos ausentes não viram lista vazia', async () => {
+    const client = new FirestoreCoursesEmulator({ fetchImpl: async () => fakeResponse({}) });
+    await assert.rejects(client.listEnrollments('token-usuario-ficticio'), /Resposta de listagem inválida/);
+  });
+});
+
+test('listagem detecta pageToken cíclico e falha fechada', async () => {
+  let calls = 0;
+  const client = new FirestoreCoursesEmulator({ fetchImpl: async () => {
+    calls += 1;
+    return fakeResponse({ documents: [{ name: `synthetic/${calls}` }], nextPageToken: 'same-token' });
+  } });
+  await assert.rejects(client.listEnrollments('token-usuario-ficticio'), /repetiu pageToken/);
+  assert.equal(calls, 2);
 });
 
 test('status e IDs são validados antes de qualquer HTTP', async () => {
