@@ -27,17 +27,18 @@ type ProfileLike = {
 export function profileCompleteness(m: ProfileLike, mediaKinds: string[] = [], polaroidPaths: string[] = []) {
   const fields: (keyof ProfileLike)[] = ["full_name", "artistic_name", "birth_date", "height_cm", "bust_cm", "waist_cm", "hips_cm", "dress_size", "shoe_size", "city", "state", "instagram", "whatsapp", "avatar_path"];
   const filled = fields.filter((f) => m[f] !== null && m[f] !== undefined && m[f] !== "").length + ((m.categories?.length ?? 0) > 0 ? 1 : 0);
-  const polaroidSlots = ["front-face", "full-body", "half-body", "smiling"];
+  const polaroidSlots = ["front-face", "full-body", "half-body", "smiling"] as const;
   const completedPolaroids = polaroidSlots.filter((slot) => polaroidPaths.some((path) => path.includes(`/polaroid/${slot}-`)));
   const otherMedia = ["profissional", "composite"];
   const mediaFilled = completedPolaroids.length + otherMedia.filter((kind) => mediaKinds.includes(kind)).length;
   const total = fields.length + 1 + polaroidSlots.length + otherMedia.length;
-  const missingMedia = polaroidSlots.filter((slot) => !completedPolaroids.includes(slot)).map((slot) => ({
+  const polaroidLabels: Record<(typeof polaroidSlots)[number], string> = {
     "front-face": "Polaroid: rosto de frente",
     "full-body": "Polaroid: corpo inteiro",
     "half-body": "Polaroid: meio corpo",
     smiling: "Polaroid: rosto sorrindo",
-  }[slot])) .concat(otherMedia.filter((kind) => !mediaKinds.includes(kind)));
+  };
+  const missingMedia = polaroidSlots.filter((slot) => !completedPolaroids.includes(slot)).map((slot) => polaroidLabels[slot]).concat(otherMedia.filter((kind) => !mediaKinds.includes(kind)));
   return { pct: Math.round(((filled + mediaFilled) / total) * 100), missingMedia };
 }
 
