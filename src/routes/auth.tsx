@@ -8,10 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/app/ui-bits";
 
-// OAuth callbacks must use the Lovable-published origin, which is the origin
-// registered with Lovable Cloud Auth. A workers.dev proxy hostname is not an
-// authorized OAuth redirect URI.
-const AUTH_CALLBACK_ORIGIN = "https://may-casting-desk.lovable.app";
+// Use the current published Lovable hostname for email and OAuth callbacks.
+const AUTH_CALLBACK_ORIGIN = "https://mayagency.lovable.app";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { mode?: "signup" } => (s["mode"] === "signup" ? { mode: "signup" } : {}),
