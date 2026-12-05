@@ -4,6 +4,9 @@
 const PROJECT_ID = 'demo-may-casting-desk';
 const COLLECTION = 'course_enrollments';
 const DEFAULT_EMULATOR_URL = 'http://127.0.0.1:8080';
+const AGE_TIME_ZONE = 'America/Sao_Paulo';
+const LIST_PAGE_SIZE = 1000;
+const MAX_LIST_PAGES = 1000;
 const COURSE_TRACKS = new Set(['adults', 'kids_teens']);
 const STATUSES = new Set(['pendente', 'contatado', 'matriculado', 'lista_espera', 'recusado']);
 const ALLOWED_OPTIONS = new Set(['emulatorUrl', 'fetchImpl', 'now']);
@@ -58,16 +61,27 @@ function ageOn(dateString, now) {
     throw new TypeError('birth_date deve estar no formato YYYY-MM-DD.');
   }
   const [year, month, day] = dateString.split('-').map(Number);
-  const birth = new Date(Date.UTC(year, month - 1, day));
+  // setUTCFullYear avoids Date.UTC's special handling of years 00–99.
+  const birth = new Date(0);
+  birth.setUTCHours(0, 0, 0, 0);
+  birth.setUTCFullYear(year, month - 1, day);
   if (birth.getUTCFullYear() !== year || birth.getUTCMonth() !== month - 1 || birth.getUTCDate() !== day) {
     throw new TypeError('birth_date não é uma data válida.');
   }
-  const today = now();
-  const todayYear = today.getUTCFullYear();
-  const todayMonth = today.getUTCMonth() + 1;
-  const todayDay = today.getUTCDate();
-  let age = todayYear - year;
-  if (todayMonth < month || (todayMonth === month && todayDay < day)) age -= 1;
+  if (typeof now !== 'function') throw new TypeError('Relógio de validação inválido.');
+  const instant = now();
+  if (!(instant instanceof Date) || !Number.isFinite(instant.getTime())) throw new TypeError('Relógio de validação inválido.');
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: AGE_TIME_ZONE,
+    calendar: 'gregory',
+    numberingSystem: 'latn',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(instant);
+  const local = Object.fromEntries(parts.filter(part => part.type !== 'literal').map(part => [part.type, Number(part.value)]));
+  let age = local.year - year;
+  if (local.month < month || (local.month === month && local.day < day)) age -= 1;
   return age;
 }
 
@@ -181,8 +195,36 @@ class FirestoreCoursesEmulator {
   }
 
   async listEnrollments(userToken) {
-    const result = await this.request(this.documentsUrl + `/${COLLECTION}`, 'GET', userToken);
-    return Array.isArray(result?.documents) ? result.documents : [];
+    const documents = [];
+    const seenPageTokens = new Set();
+    let pageToken = null;
+    for (let page = 0; page < MAX_LIST_PAGES; page += 1) {
+      const url = new URL(`${this.documentsUrl}/${COLLECTION}`);
+      url.searchParams.set('pageSize', String(LIST_PAGE_SIZE));
+      if (pageToken !== null) {
+        if (seenPageTokens.has(pageToken)) throw new Error('Firestore Emulator repetiu pageToken; listagem abortada.');
+        seenPageTokens.add(pageToken);
+        url.searchParams.set('pageToken', pageToken);
+      }
+
+      const result = await this.request(url.toString(), 'GET', userToken);
+      if (!result || typeof result !== 'object' || Array.isArray(result) || !Array.isArray(result.documents)) {
+        throw new Error('Resposta de listagem inválida do Firestore Emulator; nenhum resultado parcial será retornado.');
+      }
+      if (result.documents.some(document => !document || typeof document !== 'object' || Array.isArray(document) || typeof document.name !== 'string')) {
+        throw new Error('Documento inválido na listagem do Firestore Emulator; nenhum resultado parcial será retornado.');
+      }
+      documents.push(...result.documents);
+
+      const nextPageToken = result.nextPageToken;
+      if (nextPageToken == null || nextPageToken === '') return documents;
+      if (typeof nextPageToken !== 'string') {
+        throw new Error('nextPageToken inválido do Firestore Emulator; nenhum resultado parcial será retornado.');
+      }
+      if (seenPageTokens.has(nextPageToken)) throw new Error('Firestore Emulator repetiu pageToken; listagem abortada.');
+      pageToken = nextPageToken;
+    }
+    throw new Error(`Listagem excedeu o limite de ${MAX_LIST_PAGES} páginas; nenhum resultado parcial será retornado.`);
   }
 
   async updateEnrollmentStatus(id, status, userToken) {
