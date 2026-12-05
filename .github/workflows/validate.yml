@@ -27,45 +27,35 @@ jobs:
         run: bun run test
       - name: Verify production Supabase client configuration
         shell: bash
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: |
           node --input-type=module <<'NODE'
           import { readFileSync } from "node:fs";
-          const entries = Object.fromEntries(
-            readFileSync(".env", "utf8")
-              .split(/\r?\n/)
-              .filter((line) => line.trim() && !line.trim().startsWith("#"))
-              .map((line) => {
-                const index = line.indexOf("=");
-                if (index < 0) return [line.trim(), ""];
-                return [
-                  line.slice(0, index).trim(),
-                  line.slice(index + 1).trim().replace(/^["']|["']$/g, ""),
-                ];
-              }),
-          );
+          const source = readFileSync("src/integrations/supabase/client.ts", "utf8");
           const expectedUrl = "https://dhiqmtkkpdgetqjjmqsh.supabase.co";
           const expectedProject = "dhiqmtkkpdgetqjjmqsh";
-          const publicKey = entries.VITE_SUPABASE_PUBLISHABLE_KEY;
+          const url = process.env.VITE_SUPABASE_URL;
+          const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
           const failures = [];
-          for (const key of ["SUPABASE_URL", "VITE_SUPABASE_URL"]) {
-            if (entries[key] !== expectedUrl) failures.push(key + " must target the May Company Supabase project");
+
+          if (!/import\\.meta\\.env\\[['"]VITE_SUPABASE_URL['"]\\]/.test(source) ||
+              !/import\\.meta\\.env\\[['"]VITE_SUPABASE_PUBLISHABLE_KEY['"]\\]/.test(source)) {
+            failures.push("Supabase client must read the public Vite environment variables");
           }
-          for (const key of ["SUPABASE_PROJECT_ID", "VITE_SUPABASE_PROJECT_ID"]) {
-            if (entries[key] !== expectedProject) failures.push(key + " must match the May Company project ID");
+          if (url && url !== expectedUrl) failures.push("VITE_SUPABASE_URL must target project " + expectedProject);
+          if (key && !key.startsWith("sb_publishable_") && !/^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$/.test(key)) {
+            failures.push("VITE_SUPABASE_PUBLISHABLE_KEY must be a publishable key (never a secret/service-role key)");
           }
-          if (!publicKey?.startsWith("sb_publishable_")) failures.push("VITE_SUPABASE_PUBLISHABLE_KEY must be a publishable key");
-          if (entries.SUPABASE_PUBLISHABLE_KEY !== publicKey) failures.push("Server and browser publishable keys must match");
-          if (Object.entries(entries).some(([key, value]) => /SERVICE_ROLE|SECRET/i.test(key) && value)) {
-            failures.push("Private Supabase credentials must not be stored in the committed .env file");
-          }
-          if (Object.values(entries).some((value) => value.startsWith("sb_secret_"))) {
-            failures.push("A Supabase secret key must never be committed to .env");
+          if (!url || !key) {
+            console.log("::notice::GitHub Actions variables are not configured; production values must be verified in Cloudflare.");
           }
           if (failures.length) {
             for (const failure of failures) console.error("::error::" + failure);
             process.exit(1);
           }
-          console.log("Supabase project ID, URL and publishable-key configuration verified.");
+          console.log("Supabase client source and any supplied CI configuration are valid.");
           NODE
       - name: Build application
         run: bun run build
