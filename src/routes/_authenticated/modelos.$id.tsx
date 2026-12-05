@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -15,6 +15,7 @@ import { InviteDialog } from "@/components/app/invite-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 export const Route = createFileRoute("/_authenticated/modelos/$id")({
   head: () => ({ meta: [{ title: "Ficha do modelo — MAY CASTING DESK" }, { name: "description", content: "Ficha, materiais e revisão do modelo." }, { property: "og:title", content: "Ficha do modelo" }, { property: "og:description", content: "Ficha, materiais e revisão do modelo." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -29,6 +30,7 @@ function Page() {
 
 function Ficha() {
   const { id } = Route.useParams();
+  const navigate = useNavigate();
   const { data } = useSuspenseQuery(modelQuery(id));
   const m = data as Model | null;
   const { data: media } = useSuspenseQuery(mediaQuery(id));
@@ -52,7 +54,7 @@ function Ficha() {
       <div className="grid gap-10 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <aside className="space-y-6">
           <SignedImage path={m.avatar_path} alt={m.full_name} className="aspect-[3/4] w-full" />
-          <ReviewPanel model={m} />
+          <ReviewPanel model={m} onDeleted={() => navigate({ to: "/modelos/" })} />
         </aside>
         <Tabs defaultValue="dados">
           <TabsList className="mb-6 flex-wrap">
@@ -102,11 +104,12 @@ function Ficha() {
   );
 }
 
-function ReviewPanel({ model: m }: { model: Model }) {
+function ReviewPanel({ model: m, onDeleted }: { model: Model; onDeleted: () => void }) {
   const qc = useQueryClient();
   const [notes, setNotes] = useState(m.review_notes ?? "");
   const [minorOk, setMinorOk] = useState(m.minor_reviewed);
   const [busy, setBusy] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const minor = isMinor(m.birth_date);
 
   async function act(action: ReviewAction) {
@@ -121,6 +124,19 @@ function ReviewPanel({ model: m }: { model: Model }) {
     toast.success(action === "aprovado" ? "Cadastro aprovado." : action === "reprovado" ? "Cadastro reprovado." : "Ajustes solicitados ao modelo.");
     qc.invalidateQueries({ queryKey: ["model", m.id] });
     qc.invalidateQueries({ queryKey: ["models"] });
+  }
+
+  async function removeModel() {
+    setDeleting(true);
+    const { error } = await supabase.from("models").delete().eq("id", m.id);
+    setDeleting(false);
+    if (error) {
+      toast.error("Não foi possível excluir o cadastro. Verifique os vínculos e registros relacionados: " + error.message);
+      return;
+    }
+    toast.success("Cadastro removido da agência.");
+    await qc.invalidateQueries({ queryKey: ["models"] });
+    onDeleted();
   }
 
   return (
@@ -138,6 +154,23 @@ function ReviewPanel({ model: m }: { model: Model }) {
         <Button disabled={busy} onClick={() => act("aprovado")}>Aprovar</Button>
         <Button disabled={busy} variant="outline" onClick={() => act("ajustes")}>Solicitar ajustes</Button>
         <Button disabled={busy} variant="ghost" className="text-destructive" onClick={() => act("reprovado")}>Reprovar</Button>
+      </div>
+      <div className="border-t border-border pt-3">
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button type="button" variant="outline" className="w-full border-destructive text-destructive hover:bg-destructive/10">Excluir modelo da agência</Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Excluir este modelo?</AlertDialogTitle>
+              <AlertDialogDescription>Esta ação tentará remover permanentemente o cadastro de {m.artistic_name || m.full_name}. Só confirme se deseja excluir o registro. Se houver vínculos que impeçam a exclusão, o sistema exibirá o erro e manterá o cadastro.</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={deleting}>Cancelar</AlertDialogCancel>
+              <AlertDialogAction disabled={deleting} onClick={(e) => { e.preventDefault(); void removeModel(); }} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">{deleting ? "Excluindo…" : "Confirmar exclusão"}</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </div>
   );
