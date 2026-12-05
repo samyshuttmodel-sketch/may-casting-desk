@@ -72,6 +72,18 @@ export function MediaManager({ modelId, editable = true }: { modelId: string; ed
   const [kind, setKind] = useState("polaroid");
   const [busy, setBusy] = useState(false);
 
+  function uploadErrorMessage(error: unknown, stage: "storage" | "database", category: string) {
+    if (error instanceof TypeError && /fetch/i.test(error.message)) {
+      return stage === "storage"
+        ? `A conexão com o Supabase caiu durante o envio de ${category}. O arquivo não foi confirmado. Verifique a conexão do site com o armazenamento e tente novamente.`
+        : `O arquivo chegou ao armazenamento, mas a conexão caiu ao registrar ${category} no cadastro. Atualize a página antes de reenviar para evitar duplicidade.`;
+    }
+    const detail = error instanceof Error ? error.message : "Erro desconhecido";
+    return stage === "storage"
+      ? `Falha no armazenamento (${category}): ${detail}`
+      : `Falha ao registrar o arquivo (${category}): ${detail}`;
+  }
+
   async function uploadPolaroid(file: File | undefined, slotKey: string) {
     if (!file) return;
     if (!file.type.startsWith("image/")) { toast.error("Envie uma imagem para esta polaroid."); return; }
@@ -80,16 +92,30 @@ export function MediaManager({ modelId, editable = true }: { modelId: string; ed
       return;
     }
     setBusy(true);
+    let stage: "storage" | "database" = "storage";
+    let uploadedPath: string | null = null;
     try {
       const path = `${modelId}/polaroid/${slotKey}-${safeFileName(file.name)}`;
-      const up = await supabase.storage.from("model-media").upload(path, file, { contentType: file.type });
+      const up = await supabase.storage.from("model-media").upload(path, file, { contentType: file.type, upsert: false });
       if (up.error) throw up.error;
+      uploadedPath = path;
+      stage = "database";
       const { error } = await supabase.from("model_media").insert({ model_id: modelId, kind: "polaroid", path });
       if (error) throw error;
+      uploadedPath = null;
       toast.success("Polaroid enviada.");
       await qc.invalidateQueries({ queryKey: ["media", modelId] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Falha no envio.");
+      if (uploadedPath) {
+        const cleanup = await supabase.storage.from("model-media").remove([uploadedPath]);
+        if (cleanup.error) {
+          toast.error("O arquivo foi enviado ao armazenamento, mas não foi registrado. Avise a agência antes de tentar novamente.");
+        } else {
+          toast.error(uploadErrorMessage(e, stage, "polaroid"));
+        }
+      } else {
+        toast.error(uploadErrorMessage(e, stage, "polaroid"));
+      }
     } finally { setBusy(false); }
   }
 
@@ -109,21 +135,32 @@ export function MediaManager({ modelId, editable = true }: { modelId: string; ed
         }
         if (f.size > 50 * 1024 * 1024) throw new Error("O arquivo ultrapassa o limite de 50 MB.");
         const path = `${modelId}/${targetKind}/${safeFileName(f.name)}`;
-        const up = await supabase.storage.from("model-media").upload(path, f, { contentType: f.type || "application/octet-stream", upsert: false });
-        if (up.error) throw new Error(up.error.message);
-        const { error } = await supabase.from("model_media").insert({ model_id: modelId, kind: targetKind, path });
-        if (error) {
-          await supabase.storage.from("model-media").remove([path]);
-          throw new Error(error.message);
+        let stage: "storage" | "database" = "storage";
+        let uploaded = false;
+        try {
+          const up = await supabase.storage.from("model-media").upload(path, f, {
+            contentType: f.type || "application/octet-stream",
+            upsert: false,
+          });
+          if (up.error) throw up.error;
+          uploaded = true;
+          stage = "database";
+          const { error } = await supabase.from("model_media").insert({ model_id: modelId, kind: targetKind, path });
+          if (error) throw error;
+        } catch (e) {
+          if (uploaded) {
+            const cleanup = await supabase.storage.from("model-media").remove([path]);
+            if (cleanup.error) {
+              throw new Error(`O arquivo foi enviado, mas não foi registrado em ${targetKind}. Não reenvie ainda; solicite conferência à agência.`);
+            }
+          }
+          throw new Error(uploadErrorMessage(e, stage, targetKind));
         }
       }
       toast.success("Material enviado.");
-      qc.invalidateQueries({ queryKey: ["media", modelId] });
+      await qc.invalidateQueries({ queryKey: ["media", modelId] });
     } catch (e) {
-      const message = e instanceof TypeError && /fetch/i.test(e.message)
-        ? "Falha de conexão com o armazenamento. Verifique a internet e tente novamente. Se persistir, a conexão do Supabase precisa ser verificada."
-        : e instanceof Error ? e.message : "Falha no envio.";
-      toast.error(message);
+      toast.error(e instanceof Error ? e.message : "Falha no envio.");
     } finally { setBusy(false); }
   }
 
