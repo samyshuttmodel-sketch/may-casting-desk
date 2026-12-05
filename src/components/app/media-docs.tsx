@@ -14,7 +14,11 @@ function MediaThumb({ path, isVideo }: { path: string; isVideo: boolean }) {
   return isVideo ? (
     <video src={data} controls preload="none" className="aspect-[3/4] w-full bg-muted object-cover" />
   ) : (
-    <img src={data} alt="" loading="lazy" className="aspect-[3/4]export function MediaManager({ modelId, editable = true }: { modelId: string; editable?: boolean }) {
+    <img src={data} alt="" loading="lazy" className="aspect-[3/4] w-full object-cover" />
+  );
+}
+
+export function MediaManager({ modelId, editable = true }: { modelId: string; editable?: boolean }) {
   const { data: media } = useSuspenseQuery(mediaQuery(modelId));
   const qc = useQueryClient();
   const [kind, setKind] = useState("polaroid");
@@ -22,12 +26,8 @@ function MediaThumb({ path, isVideo }: { path: string; isVideo: boolean }) {
 
   async function uploadPolaroid(file: File | undefined, slotKey: string) {
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      toast.error("Envie uma imagem para esta polaroid.");
-      return;
-    }
-    const existing = media.find((item) => item.kind === "polaroid" && item.path.includes(`/polaroid/${slotKey}-`));
-    if (existing) {
+    if (!file.type.startsWith("image/")) { toast.error("Envie uma imagem para esta polaroid."); return; }
+    if (media.some((item) => item.kind === "polaroid" && item.path.includes(`/polaroid/${slotKey}-`))) {
       toast.error("Esta posição já tem uma foto. Remova a foto atual antes de enviar outra.");
       return;
     }
@@ -42,9 +42,7 @@ function MediaThumb({ path, isVideo }: { path: string; isVideo: boolean }) {
       await qc.invalidateQueries({ queryKey: ["media", modelId] });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Falha no envio.");
-    } finally {
-      setBusy(false);
-    }
+    } finally { setBusy(false); }
   }
 
   async function upload(files: FileList | null) {
@@ -65,18 +63,13 @@ function MediaThumb({ path, isVideo }: { path: string; isVideo: boolean }) {
       qc.invalidateQueries({ queryKey: ["media", modelId] });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Falha no envio.");
-    } finally {
-      setBusy(false);
-    }
+    } finally { setBusy(false); }
   }
 
   async function remove(id: string, path: string) {
     if (!confirm("Remover este material?")) return;
     const storage = await supabase.storage.from("model-media").remove([path]);
-    if (storage.error) {
-      toast.error(storage.error.message);
-      return;
-    }
+    if (storage.error) { toast.error(storage.error.message); return; }
     const { error } = await supabase.from("model_media").delete().eq("id", id);
     if (error) toast.error(error.message);
     else qc.invalidateQueries({ queryKey: ["media", modelId] });
@@ -100,7 +93,7 @@ function MediaThumb({ path, isVideo }: { path: string; isVideo: boolean }) {
                 <div key={slot.key} className="space-y-2 border border-border p-3">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-sm font-medium">{slot.label}</p>
-                    <Tag tone={item ? "good" : "warn"}>{item ? "Enviada" : "Obrigatória"}</Tag>
+                    <Tag tone={item ? "success" : "warning"}>{item ? "Enviada" : "Obrigatória"}</Tag>
                   </div>
                   <p className="text-xs text-muted-foreground">{slot.instruction}</p>
                   {item ? (
@@ -120,14 +113,9 @@ function MediaThumb({ path, isVideo }: { path: string; isVideo: boolean }) {
           </div>
           {legacyPolaroids.length > 0 && (
             <div className="space-y-2 border-t border-border pt-4">
-              <p className="text-xs text-muted-foreground">Arquivos de polaroid anteriores sem identificação de enquadramento. Eles foram preservados e não substituem nenhuma das quatro posições obrigatórias.</p>
+              <p className="text-xs text-muted-foreground">Polaroids antigas sem identificação de enquadramento foram preservadas. Elas não substituem as quatro posições obrigatórias.</p>
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-                {legacyPolaroids.map((item) => (
-                  <div key={item.id} className="relative">
-                    <MediaThumb path={item.path} isVideo={false} />
-                    {editable && <button onClick={() => remove(item.id, item.path)} aria-label="Remover polaroid antiga" className="absolute top-1 right-1 bg-background/90 p-1"><Trash2 className="size-3.5" /></button>}
-                  </div>
-                ))}
+                {legacyPolaroids.map((item) => <div key={item.id} className="relative"><MediaThumb path={item.path} isVideo={false} />{editable && <button onClick={() => remove(item.id, item.path)} aria-label="Remover polaroid antiga" className="absolute top-1 right-1 bg-background/90 p-1"><Trash2 className="size-3.5" /></button>}</div>)}
               </div>
             </div>
           )}
@@ -150,9 +138,7 @@ function MediaThumb({ path, isVideo }: { path: string; isVideo: boolean }) {
         return (
           <div key={key}>
             <p className="eyebrow mb-2">{label} · {items.length}</p>
-            {items.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Nenhum arquivo.</p>
-            ) : (
+            {items.length === 0 ? <p className="text-sm text-muted-foreground">Nenhum arquivo.</p> : (
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6">
                 {items.map((item) => (
                   <div key={item.id} className="group relative">
@@ -165,12 +151,6 @@ function MediaThumb({ path, isVideo }: { path: string; isVideo: boolean }) {
             )}
           </div>
         );
-      })}
-    </div>
-  );
-}
-
- );
       })}
     </div>
   );
