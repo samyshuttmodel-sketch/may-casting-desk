@@ -37,7 +37,7 @@ const MODEL_NAV = [
 
 function Shell() {
   const { session } = Route.useRouteContext();
-  const nav = session.isStaff ? STAFF_NAV : MODEL_NAV;
+  const nav = session.role === "admin" ? [...STAFF_NAV, { to: "/financeiro", label: "Financeiro" }] : session.isStaff ? STAFF_NAV : MODEL_NAV;
   const [open, setOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(
     () =>
