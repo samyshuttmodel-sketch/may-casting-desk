@@ -4,7 +4,7 @@ import { CastingForm } from "@/components/app/casting-form";
 import { PageHeader, Restricted } from "@/components/app/ui-bits";
 
 export const Route = createFileRoute("/_authenticated/castings/novo")({
-  head: () => ({ meta: [{ title: "Novo casting — MAY CASTING DESK" }, { name: "description", content: "Criar casting." }, { property: "og:title", content: "Novo casting" }, { property: "og:description", content: "Criar casting." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Novo casting — May Company" }, { name: "description", content: "Criar casting." }, { property: "og:title", content: "Novo casting" }, { property: "og:description", content: "Criar casting." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Novo,
 });
 
