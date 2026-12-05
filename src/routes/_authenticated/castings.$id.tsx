@@ -1,4 +1,9 @@
 import { useState, type ReactNode } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { castingQuery, participantsQuery, type Casting } from "@/lib/queries";
@@ -9,6 +14,11 @@ import { CastingForm } from "@/components/app/casting-form";
 import { InviteCandidates, ModelParticipation, StaffShortlist, type ParticipantWithModel } from "@/components/app/casting-participants";
 import { EmptyState, PageHeader, Tag, statusTone } from "@/components/app/ui-bits";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export const Route = createFileRoute("/_authenticated/castings/$id")({
@@ -30,7 +40,10 @@ function CastingPage() {
   return (
     <>
       <PageHeader eyebrow={`${casting.mode === "aberto" ? "Casting aberto" : "Casting privado"} · ${jobTypeLabel(casting.job_type)}`} title={casting.title}>
-        <Tag tone={statusTone(casting.status)}>{CASTING_STATUS[casting.status]}</Tag>
+        <div className="flex flex-wrap items-center gap-2">
+          <Tag tone={statusTone(casting.status)}>{CASTING_STATUS[casting.status]}</Tag>
+          {session.isStaff && <DeleteCastingButton casting={casting} />}
+        </div>
       </PageHeader>
       <div className="grid gap-10 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <CastingSummary casting={casting} staff={session.isStaff} />
@@ -50,6 +63,62 @@ function CastingPage() {
         </main>
       </div>
     </>
+  );
+}
+
+function DeleteCastingButton({ casting }: { casting: Casting }) {
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
+
+  async function removeCasting() {
+    setBusy(true);
+    const { error } = await supabase.from("castings").delete().eq("id", casting.id);
+    setBusy(false);
+    if (error) {
+      toast.error(`Não foi possível excluir o casting: ${error.message}`);
+      return;
+    }
+    await Promise.all([
+      qc.invalidateQueries({ queryKey: ["castings"] }),
+      qc.invalidateQueries({ queryKey: ["participants-all"] }),
+      qc.removeQueries({ queryKey: ["casting", casting.id] }),
+      qc.removeQueries({ queryKey: ["participants", casting.id] }),
+    ]);
+    toast.success("Casting excluído.");
+    navigate({ to: "/castings", replace: true });
+  }
+
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button type="button" variant="destructive" size="sm">
+          <Trash2 className="size-4" /> Excluir casting
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Excluir este casting?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Você está prestes a excluir “{casting.title}”. As participações e notificações vinculadas serão removidas.
+            Bookings existentes serão preservados, mas deixarão de estar vinculados a este casting. Esta ação não pode ser desfeita.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={busy}>Cancelar</AlertDialogCancel>
+          <AlertDialogAction
+            disabled={busy}
+            onClick={(event) => {
+              event.preventDefault();
+              void removeCasting();
+            }}
+            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+          >
+            {busy ? "Excluindo…" : "Sim, excluir casting"}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
 
