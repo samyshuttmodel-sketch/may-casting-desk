@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/_authenticated/bookings/novo")({
-  head: () => ({ meta: [{ property: "og:title", content: "Novo booking — MAY CASTING DESK" }, { property: "og:description", content: "Registrar trabalho contratado." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "Novo booking — MAY CASTING DESK" }, { name: "description", content: "Registrar trabalho contratado." }] }),
+  head: () => ({ meta: [{ property: "og:title", content: "Novo booking — May Company" }, { property: "og:description", content: "Registrar trabalho contratado." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "Novo booking — May Company" }, { name: "description", content: "Registrar trabalho contratado." }] }),
   component: NewBooking,
 });
 
