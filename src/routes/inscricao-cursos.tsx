@@ -40,6 +40,7 @@ const courses = [
       "Interpretação e expressão corporal",
       "Poses para fotos, campanhas e editoriais",
       "Desenvolvimento de confiança diante das câmeras",
+      "Certificado de conclusão ao final do curso",
     ],
     icon: Users,
     kind: "kids" as const,
