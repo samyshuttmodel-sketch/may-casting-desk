@@ -8,6 +8,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/app/ui-bits";
 
+// OAuth callbacks must use the Lovable-published origin, which is the origin
+// registered with Lovable Cloud Auth. A workers.dev proxy hostname is not an
+// authorized OAuth redirect URI.
+const AUTH_CALLBACK_ORIGIN = "https://may-casting-desk.lovable.app";
+
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { mode?: "signup" } => (s["mode"] === "signup" ? { mode: "signup" } : {}),
   head: () => ({
@@ -52,7 +57,7 @@ function AuthPage() {
     setBusy(true);
     try {
       if (mode === "signup") {
-        const { data, error } = await supabase.auth.signUp({ ...parsed.data, options: { emailRedirectTo: window.location.origin + "/painel" } });
+        const { data, error } = await supabase.auth.signUp({ ...parsed.data, options: { emailRedirectTo: AUTH_CALLBACK_ORIGIN + "/painel" } });
         if (error) throw error;
         if (!data.session) setSent(true);
         else navigate({ to: "/painel" });
@@ -72,7 +77,7 @@ function AuthPage() {
   async function google() {
     try {
       const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin + "/auth",
+        redirect_uri: AUTH_CALLBACK_ORIGIN + "/auth",
       });
       if (result.error) throw result.error;
       if (result.redirected) return;
