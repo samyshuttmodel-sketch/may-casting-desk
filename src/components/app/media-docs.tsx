@@ -124,6 +124,7 @@ export function MediaManager({ modelId, editable = true }: { modelId: string; ed
         editable && (
           <div className="flex flex-wrap items-end gap-3">
             <select className={selectClass + " max-w-xs"} value={kind} onChange={(e) => setKind(e.target.value)}>
+              <option value="polaroid">Polaroids (4 obrigatórias)</option>
               {Object.entries(MEDIA_KINDS).filter(([key]) => key !== "polaroid").map(([key, label]) => <option key={key} value={key}>{label}</option>)}
             </select>
             <label className="inline-flex h-9 cursor-pointer items-center border border-primary px-4 text-sm hover:bg-primary hover:text-primary-foreground">
