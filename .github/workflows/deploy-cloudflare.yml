@@ -40,17 +40,4 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: 8b8ec323182177c288444a5182b9a706
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" || (echo "::error::Missing GitHub Actions secret CLOUDFLARE_API_TOKEN" && exit 1)
-          test -f .output/server/index.mjs || (echo "::error::Build output .output/server/index.mjs not found" && exit 1)
-          cat > .output/server/wrangler.json <<'EOF'
-          {
-            "name": "may-casting-desk-v2",
-            "main": "index.mjs",
-            "compatibility_date": "2026-12-05",
-            "compatibility_flags": ["nodejs_compat"],
-            "assets": {
-              "directory": "../public",
-              "binding": "ASSETS"
-            }
-          }
-          EOF
-          bunx --yes wrangler@4 deploy --config .output/server/wrangler.json
+          bunx nitro deploy --prebuilt
