@@ -57,7 +57,7 @@ export function MediaManager({ modelId, editable = true }: { modelId: string; ed
         const path = `${modelId}/${targetKind}/${safeFileName(f.name)}`;
         const up = await supabase.storage.from("model-media").upload(path, f, { contentType: f.type });
         if (up.error) throw up.error;
-        const { error } = await supabase.from("model_media").insert({ model_id: modelId, kind, path });
+        const { error } = await supabase.from("model_media").insert({ model_id: modelId, kind: targetKind, path });
         if (error) throw error;
       }
       toast.success("Material enviado.");
