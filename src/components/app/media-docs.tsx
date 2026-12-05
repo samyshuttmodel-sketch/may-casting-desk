@@ -20,6 +20,7 @@ function MediaThumb({ path, isVideo }: { path: string; isVideo: boolean }) {
 
 export function MediaManager({ modelId, editable = true }: { modelId: string; editable?: boolean }) {
   const { data: media } = useSuspenseQuery(mediaQuery(modelId));
+  const { data: docs } = useSuspenseQuery(docsQuery(modelId));
   const qc = useQueryClient();
   const [kind, setKind] = useState("polaroid");
   const [busy, setBusy] = useState(false);
@@ -77,9 +78,62 @@ export function MediaManager({ modelId, editable = true }: { modelId: string; ed
 
   const polaroids = media.filter((item) => item.kind === "polaroid");
   const legacyPolaroids = polaroids.filter((item) => !getPolaroidSlot(item.path));
+  const requiredMedia = [
+    ...POLAROID_SLOTS.map((slot) => ({
+      key: "polaroid-" + slot.key,
+      label: slot.label,
+      received: polaroids.some((item) => getPolaroidSlot(item.path)?.key === slot.key),
+    })),
+    ...Object.entries(MEDIA_KINDS).filter(([key]) => key !== "polaroid").map(([key, label]) => ({
+      key,
+      label,
+      received: media.some((item) => item.kind === key),
+    })),
+  ];
+  const receivedCount = requiredMedia.filter((item) => item.received).length;
+  const pendingCount = requiredMedia.length - receivedCount;
 
   return (
     <div className="space-y-6">
+      <section className="space-y-3 border border-border p-4" aria-label="Materiais pendentes">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="eyebrow">Materiais pendentes</p>
+            <p className="text-sm text-muted-foreground">Acompanhamento dos materiais necessários para completar o perfil.</p>
+          </div>
+          <Tag tone={pendingCount === 0 ? "ok" : "warn"}>{pendingCount === 0 ? "Materiais completos" : pendingCount + " pendente(s)"}</Tag>
+        </div>
+        <div className="flex items-baseline gap-2">
+          <span className="text-2xl font-semibold tabular-nums">{receivedCount}/{requiredMedia.length}</span>
+          <span className="text-xs text-muted-foreground">itens recebidos</span>
+        </div>
+        <div className="h-2 overflow-hidden bg-muted" role="progressbar" aria-valuenow={receivedCount} aria-valuemin={0} aria-valuemax={requiredMedia.length} aria-label="Progresso dos materiais">
+          <div className="h-full bg-primary transition-all" style={{ width: (receivedCount / requiredMedia.length) * 100 + "%" }} />
+        </div>
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {requiredMedia.map((item) => (
+            <li key={item.key} className="flex items-center justify-between gap-3 text-sm">
+              <span>{item.label}</span>
+              <Tag tone={item.received ? "ok" : "warn"}>{item.received ? "Enviado" : "Pendente"}</Tag>
+            </li>
+          ))}
+        </ul>
+        <div className="border-t border-border pt-3">
+          <p className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">Documentos enviados</p>
+          {docs.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Nenhum documento cadastrado. Os tipos disponíveis aparecem na seção de documentos.</p>
+          ) : (
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {docs.map((doc) => (
+                <li key={doc.id} className="flex items-center justify-between gap-3 text-sm">
+                  <span>{DOC_KINDS[doc.kind] ?? doc.kind}</span>
+                  <Tag tone={statusTone(doc.status)}>{doc.status === "aprovado" ? "Aprovado" : doc.status === "reprovado" ? "Reprovado" : "Enviado"}</Tag>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
       {kind === "polaroid" ? (
         <section className="space-y-4">
           <div>
