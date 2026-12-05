@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { bookingQuery, type Booking } from "@/lib/queries";
 import { useSession } from "@/lib/use-session";
@@ -10,6 +10,11 @@ import { BOOKING_STATUS } from "@/lib/constants";
 import { brl, fmtDate } from "@/lib/model-utils";
 import { EmptyState, PageHeader, Tag, statusTone, Restricted, Field, selectClass } from "@/components/app/ui-bits";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/_authenticated/bookings/$id")({
@@ -49,6 +54,45 @@ function BookingDetail() {
     <>
       <PageHeader eyebrow={session.isStaff ? "Operação · Booking" : "Sua agenda · Trabalho"} title={booking.project}>
         <Tag tone={statusTone(booking.status)}>{BOOKING_STATUS[booking.status] ?? booking.status}</Tag>
+        {session.isStaff && (
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button type="button" variant="destructive" size="sm">
+                <Trash2 className="mr-2 size-4" /> Excluir booking
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Excluir este booking?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  O booking “{booking.project}” de {modelName} será excluído permanentemente. Esta ação não pode ser desfeita.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                <AlertDialogAction
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  onClick={async (event) => {
+                    event.preventDefault();
+                    const { error } = await supabase.from("bookings").delete().eq("id", id);
+                    if (error) {
+                      toast.error(`Não foi possível excluir o booking: ${error.message}`);
+                      return;
+                    }
+                    await Promise.all([
+                      qc.invalidateQueries({ queryKey: ["bookings"] }),
+                      qc.removeQueries({ queryKey: ["booking", id] }),
+                    ]);
+                    toast.success("Booking excluído.");
+                    navigate({ to: "/bookings", replace: true });
+                  }}
+                >
+                  Sim, excluir booking
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        )}
         <Button asChild variant="outline"><Link to="/bookings"><ArrowLeft className="mr-2 size-4" /> Voltar</Link></Button>
       </PageHeader>
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
