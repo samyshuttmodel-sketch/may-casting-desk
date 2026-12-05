@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Trash2, FileLock2, Play } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { docsQuery, mediaQuery, safeFileName, signedUrl, signedUrlQuery } from "@/lib/queries";
-import { DOC_KINDS, MEDIA_KINDS } from "@/lib/constants";
+import { DOC_KINDS, MEDIA_KINDS, POLAROID_SLOTS, getPolaroidSlot } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 import { Tag, selectClass, statusTone } from "./ui-bits";
 
@@ -14,15 +14,38 @@ function MediaThumb({ path, isVideo }: { path: string; isVideo: boolean }) {
   return isVideo ? (
     <video src={data} controls preload="none" className="aspect-[3/4] w-full bg-muted object-cover" />
   ) : (
-    <img src={data} alt="" loading="lazy" className="aspect-[3/4] w-full object-cover" />
-  );
-}
-
-export function MediaManager({ modelId, editable = true }: { modelId: string; editable?: boolean }) {
+    <img src={data} alt="" loading="lazy" className="aspect-[3/4]export function MediaManager({ modelId, editable = true }: { modelId: string; editable?: boolean }) {
   const { data: media } = useSuspenseQuery(mediaQuery(modelId));
   const qc = useQueryClient();
   const [kind, setKind] = useState("polaroid");
   const [busy, setBusy] = useState(false);
+
+  async function uploadPolaroid(file: File | undefined, slotKey: string) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Envie uma imagem para esta polaroid.");
+      return;
+    }
+    const existing = media.find((item) => item.kind === "polaroid" && item.path.includes(`/polaroid/${slotKey}-`));
+    if (existing) {
+      toast.error("Esta posição já tem uma foto. Remova a foto atual antes de enviar outra.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const path = `${modelId}/polaroid/${slotKey}-${safeFileName(file.name)}`;
+      const up = await supabase.storage.from("model-media").upload(path, file, { contentType: file.type });
+      if (up.error) throw up.error;
+      const { error } = await supabase.from("model_media").insert({ model_id: modelId, kind: "polaroid", path });
+      if (error) throw error;
+      toast.success("Polaroid enviada.");
+      await qc.invalidateQueries({ queryKey: ["media", modelId] });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Falha no envio.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function upload(files: FileList | null) {
     if (!files?.length) return;
@@ -49,47 +72,105 @@ export function MediaManager({ modelId, editable = true }: { modelId: string; ed
 
   async function remove(id: string, path: string) {
     if (!confirm("Remover este material?")) return;
-    await supabase.storage.from("model-media").remove([path]);
+    const storage = await supabase.storage.from("model-media").remove([path]);
+    if (storage.error) {
+      toast.error(storage.error.message);
+      return;
+    }
     const { error } = await supabase.from("model_media").delete().eq("id", id);
     if (error) toast.error(error.message);
     else qc.invalidateQueries({ queryKey: ["media", modelId] });
   }
 
+  const polaroids = media.filter((item) => item.kind === "polaroid");
+  const legacyPolaroids = polaroids.filter((item) => !getPolaroidSlot(item.path));
+
   return (
     <div className="space-y-6">
-      {editable && (
-        <div className="flex flex-wrap items-end gap-3">
-          <select className={selectClass + " max-w-xs"} value={kind} onChange={(e) => setKind(e.target.value)}>
-            {Object.entries(MEDIA_KINDS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-          </select>
-          <label className="inline-flex h-9 cursor-pointer items-center border border-primary px-4 text-sm hover:bg-primary hover:text-primary-foreground">
-            {busy ? "Enviando…" : "Enviar arquivos"}
-            <input type="file" multiple className="sr-only" disabled={busy} accept={kind.startsWith("video") ? "video/*" : "image/*,application/pdf"} onChange={(e) => upload(e.target.files)} />
-          </label>
-        </div>
+      {editable && kind === "polaroid" ? (
+        <section className="space-y-4">
+          <div>
+            <p className="eyebrow">4 polaroids obrigatórias</p>
+            <p className="text-sm text-muted-foreground">Envie uma imagem para cada posição. O perfil só poderá ser aprovado quando as quatro estiverem preenchidas. Limite: quatro polaroids.</p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {POLAROID_SLOTS.map((slot) => {
+              const item = polaroids.find((entry) => getPolaroidSlot(entry.path)?.key === slot.key);
+              return (
+                <div key={slot.key} className="space-y-2 border border-border p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-medium">{slot.label}</p>
+                    <Tag tone={item ? "good" : "warn"}>{item ? "Enviada" : "Obrigatória"}</Tag>
+                  </div>
+                  <p className="text-xs text-muted-foreground">{slot.instruction}</p>
+                  {item ? (
+                    <div className="relative">
+                      <MediaThumb path={item.path} isVideo={false} />
+                      {editable && <button onClick={() => remove(item.id, item.path)} aria-label={`Remover polaroid: ${slot.label}`} className="absolute top-1 right-1 bg-background/90 p-2"><Trash2 className="size-4" /></button>}
+                    </div>
+                  ) : (
+                    <label className="flex min-h-12 cursor-pointer items-center justify-center border border-dashed border-border px-3 text-sm hover:border-primary">
+                      {busy ? "Enviando…" : "Enviar esta foto"}
+                      <input type="file" accept="image/*" className="sr-only" disabled={busy} onChange={(e) => uploadPolaroid(e.target.files?.[0], slot.key)} />
+                    </label>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          {legacyPolaroids.length > 0 && (
+            <div className="space-y-2 border-t border-border pt-4">
+              <p className="text-xs text-muted-foreground">Arquivos de polaroid anteriores sem identificação de enquadramento. Eles foram preservados e não substituem nenhuma das quatro posições obrigatórias.</p>
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+                {legacyPolaroids.map((item) => (
+                  <div key={item.id} className="relative">
+                    <MediaThumb path={item.path} isVideo={false} />
+                    {editable && <button onClick={() => remove(item.id, item.path)} aria-label="Remover polaroid antiga" className="absolute top-1 right-1 bg-background/90 p-1"><Trash2 className="size-3.5" /></button>}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      ) : (
+        editable && (
+          <div className="flex flex-wrap items-end gap-3">
+            <select className={selectClass + " max-w-xs"} value={kind} onChange={(e) => setKind(e.target.value)}>
+              {Object.entries(MEDIA_KINDS).filter(([key]) => key !== "polaroid").map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+            </select>
+            <label className="inline-flex h-9 cursor-pointer items-center border border-primary px-4 text-sm hover:bg-primary hover:text-primary-foreground">
+              {busy ? "Enviando…" : "Enviar arquivos"}
+              <input type="file" multiple className="sr-only" disabled={busy} accept={kind.startsWith("video") ? "video/*" : "image/*,application/pdf"} onChange={(e) => upload(e.target.files)} />
+            </label>
+          </div>
+        )
       )}
-      {Object.entries(MEDIA_KINDS).map(([k, label]) => {
-        const items = media.filter((m) => m.kind === k);
+      {Object.entries(MEDIA_KINDS).filter(([key]) => key !== "polaroid").map(([key, label]) => {
+        const items = media.filter((item) => item.kind === key);
         return (
-          <div key={k}>
+          <div key={key}>
             <p className="eyebrow mb-2">{label} · {items.length}</p>
             {items.length === 0 ? (
               <p className="text-sm text-muted-foreground">Nenhum arquivo.</p>
             ) : (
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6">
-                {items.map((m) => (
-                  <div key={m.id} className="group relative">
-                    {m.path.endsWith(".pdf") ? <div className="flex aspect-[3/4] items-center justify-center bg-muted text-xs">PDF</div> : <MediaThumb path={m.path} isVideo={k.startsWith("video")} />}
-                    {k.startsWith("video") && <Play className="pointer-events-none absolute top-2 left-2 size-4 text-primary-foreground" />}
-                    {editable && (
-                      <button onClick={() => remove(m.id, m.path)} aria-label="Remover" className="absolute top-1 right-1 bg-background/90 p-1"><Trash2 className="size-3.5" /></button>
-                    )}
+                {items.map((item) => (
+                  <div key={item.id} className="group relative">
+                    {item.path.endsWith(".pdf") ? <div className="flex aspect-[3/4] items-center justify-center bg-muted text-xs">PDF</div> : <MediaThumb path={item.path} isVideo={key.startsWith("video")} />}
+                    {key.startsWith("video") && <Play className="pointer-events-none absolute top-2 left-2 size-4 text-primary-foreground" />}
+                    {editable && <button onClick={() => remove(item.id, item.path)} aria-label="Remover" className="absolute top-1 right-1 bg-background/90 p-1"><Trash2 className="size-3.5" /></button>}
                   </div>
                 ))}
               </div>
             )}
           </div>
         );
+      })}
+    </div>
+  );
+}
+
+ );
       })}
     </div>
   );
