@@ -1,0 +1,58 @@
+name: Validate DRESSED BRAND storefront
+
+on:
+  push:
+    branches:
+      - feature/dressed-brand-storefront
+    paths:
+      - "dressed-brand/**"
+      - ".github/workflows/dressed-brand-validation.yml"
+  pull_request:
+    paths:
+      - "dressed-brand/**"
+      - ".github/workflows/dressed-brand-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate JavaScript syntax
+        run: node --check dressed-brand/app.js
+      - name: Validate catalog data and storefront links
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const products = JSON.parse(fs.readFileSync('dressed-brand/products.json', 'utf8'));
+          if (!Array.isArray(products) || products.length === 0) throw new Error('Catálogo vazio ou inválido');
+          const ids = new Set();
+          const categories = { accessories: 0, clothing: 0, eyewear: 0 };
+          for (const [index, p] of products.entries()) {
+            for (const key of ['id', 'name', 'price', 'url', 'image', 'category']) {
+              if (!p[key]) throw new Error('Produto ' + index + ': campo ausente ' + key);
+            }
+            if (ids.has(String(p.id))) throw new Error('ID duplicado: ' + p.id);
+            ids.add(String(p.id));
+            if (!Object.hasOwn(categories, p.category)) throw new Error('Categoria desconhecida: ' + p.category);
+            categories[p.category]++;
+            const productUrl = new URL(p.url);
+            const imageUrl = new URL(p.image);
+            if (productUrl.protocol !== 'https:' || productUrl.hostname !== 'dressedbrand2.lojavirtualnuvem.com.br') {
+              throw new Error('Link de produto fora da loja oficial: ' + p.url);
+            }
+            if (imageUrl.protocol !== 'https:') throw new Error('Imagem sem HTTPS: ' + p.image);
+          }
+          console.log('Produtos validados:', products.length);
+          console.log('Categorias:', categories);
+          NODE
+      - name: Check rental page navigation and confirmation notice
+        run: |
+          grep -q 'href="./locacao.html"' dressed-brand/index.html
+          grep -q 'disponibilidade' dressed-brand/locacao.html
+          grep -q 'não realiza reserva nem pagamento' dressed-brand/locacao.html
+          grep -q 'wa.me/c/5511934285924' dressed-brand/locacao.html
