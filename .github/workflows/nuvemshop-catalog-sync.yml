@@ -1,0 +1,47 @@
+name: Sync DRESSED BRAND products from Nuvemshop
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 6 * * *"
+  push:
+    branches:
+      - feature/dressed-brand-storefront
+    paths:
+      - ".github/scripts/sync-nuvemshop-products.mjs"
+      - ".github/workflows/nuvemshop-catalog-sync.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dressed-brand-nuvemshop-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout storefront branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/dressed-brand-storefront
+          persist-credentials: true
+      - name: Read products from Nuvemshop Admin API
+        env:
+          NUVEMSHOP_STORE_ID: ${{ secrets.NUVEMSHOP_STORE_ID }}
+          NUVEMSHOP_ACCESS_TOKEN: ${{ secrets.NUVEMSHOP_ACCESS_TOKEN }}
+          NUVEMSHOP_STORE_DOMAIN: dressedbrand2.lojavirtualnuvem.com.br
+          NUVEMSHOP_USER_AGENT: DRESSED BRAND Catalog Sync (https://github.com/samyshuttmodel-sketch/may-casting-desk)
+        run: node .github/scripts/sync-nuvemshop-products.mjs
+      - name: Commit updated product catalog
+        run: |
+          if git diff --quiet -- dressed-brand/products.json; then
+            echo "Catálogo já está atualizado."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dressed-brand/products.json
+          git commit -m "Sync DRESSED BRAND products from Nuvemshop API"
+          git push origin HEAD:feature/dressed-brand-storefront
