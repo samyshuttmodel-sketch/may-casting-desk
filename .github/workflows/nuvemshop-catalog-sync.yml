@@ -21,6 +21,8 @@ jobs:
         with:
           ref: feature/dressed-brand-storefront
           persist-credentials: true
+      - name: Validate sync script syntax
+        run: node --check .github/scripts/sync-nuvemshop-products.mjs
       - name: Read products from Nuvemshop Admin API
         env:
           NUVEMSHOP_STORE_ID: ${{ secrets.NUVEMSHOP_STORE_ID }}
