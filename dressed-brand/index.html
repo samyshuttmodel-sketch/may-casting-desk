@@ -58,6 +58,11 @@
         <button class="filter-button" type="button" data-filter="accessories">Acessórios</button>
         <button class="filter-button" type="button" data-filter="eyewear">Óculos</button>
       </div>
+      <div class="catalog-tools">
+        <label class="catalog-search"><span>BUSCAR PEÇA</span><input id="product-search" type="search" placeholder="Digite o nome do produto…" autocomplete="off"></label>
+        <label class="catalog-sort"><span>ORDENAR POR</span><select id="product-sort"><option value="featured">Destaques</option><option value="name-asc">Nome: A–Z</option><option value="price-asc">Menor preço</option><option value="price-desc">Maior preço</option></select></label>
+      </div>
+      <p class="catalog-count" id="catalog-count" aria-live="polite">Carregando catálogo…</p>
       <div class="product-grid" id="product-grid" aria-live="polite"><p class="loading-message">Carregando produtos da loja…</p></div>
       <p class="catalog-note">Preços e disponibilidade podem mudar. A confirmação final acontece na página de cada produto na Nuvemshop.</p>
       <div class="all-products"><a class="button button-outline-dark" href="https://dressedbrand2.lojavirtualnuvem.com.br/" target="_blank" rel="noopener">VER TODO O CATÁLOGO ↗</a></div>
