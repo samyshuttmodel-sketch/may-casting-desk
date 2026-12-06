@@ -4,12 +4,6 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "23 6 * * *"
-  push:
-    branches:
-      - feature/dressed-brand-storefront
-    paths:
-      - ".github/scripts/sync-nuvemshop-products.mjs"
-      - ".github/workflows/nuvemshop-catalog-sync.yml"
 
 permissions:
   contents: write
