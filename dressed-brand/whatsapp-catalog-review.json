@@ -1,0 +1,138 @@
+{
+  "source": "WhatsApp Business catalog screen recording supplied in conversation on 2026-12-05",
+  "purpose": "Reconciliation draft only; not wired into storefront and not published",
+  "rules": [
+    "Keep products for sale separate from rental and rental-plus-purchase listings.",
+    "Do not invent product URLs or original image URLs.",
+    "Only add a sale product to products.json after its official product page and image are verified."
+  ],
+  "confirmed_sale_products_missing_from_current_58": [
+    {
+      "name": "Cinto — Cinto Denim Patchwork",
+      "description": "Cinto jeans artesanal com proposta fashion e sustentável.",
+      "price_brl": 40,
+      "mode": [
+        "sale"
+      ],
+      "evidence_frame": "frame_04.jpg",
+      "official_product_url": null,
+      "original_image_url": null,
+      "status": "confirmed_in_whatsapp_catalog; product_page_and_original_image_pending"
+    }
+  ],
+  "rental_or_hybrid_listings": [
+    {
+      "name": "04. Look completo — Urban Contrast",
+      "description": "Camisa Urban Burn + Bermuda Black Paint + Tricô.",
+      "displayed_price_brl": 550,
+      "mode": [
+        "rental_or_purchase"
+      ],
+      "evidence_frame": "frame_17.jpg",
+      "exact_terms_to_confirm": true,
+      "official_product_url": null,
+      "original_image_url": null,
+      "status": "catalog_listing_confirmed; rental_purchase_terms_pending"
+    },
+    {
+      "name": "Look colegial completo",
+      "description": "A gente produz pra você.",
+      "displayed_price_brl": 300,
+      "mode": [
+        "rental_or_purchase"
+      ],
+      "evidence_frame": "frame_17.jpg",
+      "promotional_price_visible_but_ocr_uncertain": true,
+      "official_product_url": null,
+      "original_image_url": null,
+      "status": "catalog_listing_confirmed; final_price_and_terms_pending"
+    },
+    {
+      "name": "Blazer — referência disponível",
+      "displayed_price_range_brl": [
+        200,
+        400
+      ],
+      "mode": [
+        "rental_or_purchase"
+      ],
+      "evidence_frame": "frame_17.jpg",
+      "promotional_price_visible_but_ocr_uncertain": true,
+      "official_product_url": null,
+      "original_image_url": null,
+      "status": "catalog_listing_confirmed; exact_model_and_terms_pending"
+    },
+    {
+      "name": "Look completo — Gótico Luxury",
+      "displayed_price_range_brl": [
+        250,
+        500
+      ],
+      "mode": [
+        "rental_or_purchase"
+      ],
+      "evidence_frame": "frame_17.jpg",
+      "promotional_price_visible_but_ocr_uncertain": true,
+      "official_product_url": null,
+      "original_image_url": null,
+      "status": "catalog_listing_confirmed; exact_price_and_terms_pending"
+    },
+    {
+      "name": "Look completo — aluguel",
+      "displayed_price_range_brl": [
+        190,
+        280
+      ],
+      "mode": [
+        "rental"
+      ],
+      "evidence_frame": "frame_17.jpg",
+      "promotional_price_visible_but_ocr_uncertain": true,
+      "official_product_url": null,
+      "original_image_url": null,
+      "status": "catalog_listing_confirmed; exact_price_and_terms_pending"
+    }
+  ],
+  "existing_items_seen_in_whatsapp_and_current_catalog": [
+    "ÓCULOS LANÇAMENTO",
+    "ÓCULOS EM OFERTA",
+    "Calça Preta Wide Leg com Corrente Dourada",
+    "Blazer Oversized Dystopian Eclipse",
+    "Brinco de Pingentes de Malha Metálica Prateada",
+    "Choker de Correntes com Fita Preta e Alfinetes",
+    "Brincos Metálicos Fashion Prateados",
+    "Brinco Maxi Redondo com Strass em Tom Grafite",
+    "Brinco feminino longo de argolas com pedras verdes",
+    "Choker Artesanal com Correntes e Detalhes Metálicos",
+    "Brinco Dourado com Pedra Bege ou Nude",
+    "Colar feminino artesanal com contas de madeira",
+    "Colar Franja Jeans com Strass",
+    "Brinco Flor Dourada com Cristal",
+    "Colar Jeans Decorativo com Borboletas e Flores",
+    "Cinto Corset Jeans com Amarração",
+    "Colar Statement Jeans com Flor",
+    "Pulseira Jeans street Artesanal",
+    "Maxi Colar Boho com Moedas e Pedras Bordô",
+    "Brinco Feminino Vintage com Correntes e Strass Dourado",
+    "Colar Peitoral Boho Vintage Prateado com Pedras Pretas",
+    "Colar Feminino com Correntes em Camadas",
+    "Maxi Colar Boho com Pedra Preta",
+    "Colar Longo Correntes com Detalhes Azuis",
+    "Maxi Colar Franja de Pedras Pretas",
+    "Brinco feminino dourado com design geométrico",
+    "Colar Statement com Pedras Pretas",
+    "Conjunto Brinco e Colar Longo Dourado",
+    "Colar Choker Jeans com Alfinetes e Correntes",
+    "Pulseira Fashion com Pedras e Correntes",
+    "Brinco Feminino Preto em Formato de Gota",
+    "Alfinete com Pérolas da Moda",
+    "Brinco Geométrico com Cristal",
+    "Maxi Colar Pérolas em Cascata",
+    "Calça reta/wide leg de cintura alta",
+    "Calça Jeans Wide Leg Destroyed com Pintura",
+    "Saia Renda Bege com Correntes",
+    "Saia Mini Jeans Patchwork Artesanal",
+    "Saia jeans mini curta e destroyed"
+  ],
+  "reconciliation_note": "WhatsApp screen recording provides evidence of catalog listings and visible prices, but not official Nuvemshop product URLs or downloadable original image assets. No existing products.json records were changed."
+}
