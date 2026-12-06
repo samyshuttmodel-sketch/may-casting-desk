@@ -23,7 +23,7 @@ function safeText(value) {
 function safeProductUrl(value) {
   try {
     const url = new URL(value);
-    return url.protocol === "https:" ? url.href : OFFICIAL_STORE;
+    return url.protocol === "https:" && url.hostname === "dressedbrand2.lojavirtualnuvem.com.br" ? url.href : OFFICIAL_STORE;
   } catch {
     return OFFICIAL_STORE;
   }
