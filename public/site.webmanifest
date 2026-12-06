@@ -9,10 +9,16 @@
   "theme_color": "#F7F2E9",
   "icons": [
     {
+      "src": "/may-company-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
       "src": "/may-company-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
