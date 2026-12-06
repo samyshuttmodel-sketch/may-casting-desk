@@ -2,6 +2,9 @@ const menuButton = document.querySelector(".menu-toggle");
 const navigation = document.querySelector(".main-nav");
 const productGrid = document.querySelector("#product-grid");
 const filterButtons = [...document.querySelectorAll("[data-filter]")];
+const searchInput = document.querySelector("#product-search");
+const sortSelect = document.querySelector("#product-sort");
+const catalogCount = document.querySelector("#catalog-count");
 const OFFICIAL_STORE = "https://dressedbrand2.lojavirtualnuvem.com.br/";
 
 menuButton?.addEventListener("click", () => {
@@ -15,6 +18,7 @@ navigation?.querySelectorAll("a").forEach((link) => link.addEventListener("click
 }));
 
 let allProducts = [];
+let activeFilter = "all";
 function safeText(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -31,9 +35,24 @@ function safeProductUrl(value) {
 function categoryLabel(category) {
   return category === "clothing" ? "ROUPAS" : category === "eyewear" ? "ÓCULOS" : "ACESSÓRIOS";
 }
-function renderProducts(filter = "all") {
+function priceValue(value) {
+  const normalized = String(value ?? "").replace(/[^\d,.-]/g, "").replace(/\.(?=\d{3}(?:\D|$))/g, "").replace(",", ".");
+  const parsed = Number.parseFloat(normalized);
+  return Number.isFinite(parsed) ? parsed : Number.POSITIVE_INFINITY;
+}
+function renderProducts() {
   if (!productGrid) return;
-  const visible = allProducts.filter((product) => filter === "all" || product.category === filter);
+  const term = (searchInput?.value || "").trim().toLocaleLowerCase("pt-BR");
+  let visible = allProducts.filter((product) => {
+    const matchesCategory = activeFilter === "all" || product.category === activeFilter;
+    const matchesSearch = !term || String(product.name || "").toLocaleLowerCase("pt-BR").includes(term);
+    return matchesCategory && matchesSearch;
+  });
+  const sort = sortSelect?.value || "featured";
+  if (sort === "name-asc") visible.sort((a, b) => String(a.name).localeCompare(String(b.name), "pt-BR"));
+  if (sort === "price-asc") visible.sort((a, b) => priceValue(a.price) - priceValue(b.price));
+  if (sort === "price-desc") visible.sort((a, b) => priceValue(b.price) - priceValue(a.price));
+  if (catalogCount) catalogCount.textContent = visible.length === 1 ? "1 produto encontrado" : visible.length + " produtos encontrados";
   productGrid.innerHTML = visible.map((product) => {
     const name = safeText(product.name);
     const url = safeText(safeProductUrl(product.url));
@@ -41,7 +60,7 @@ function renderProducts(filter = "all") {
     return `
       <article class="product-card">
         <a class="product-photo" href="${url}" target="_blank" rel="noopener noreferrer" aria-label="Ver ${name} na loja oficial">
-          <img src="${image}" alt="${name}" loading="lazy" decoding="async">
+          ${image ? `<img src="${image}" alt="${name}" loading="lazy" decoding="async" onerror="this.hidden=true;this.parentElement.classList.add('image-unavailable')">` : '<span class="image-placeholder">DRESSED BRAND</span>'}
         </a>
         <div class="product-info">
           <p class="product-category">${categoryLabel(product.category)}</p>
@@ -51,21 +70,25 @@ function renderProducts(filter = "all") {
         </div>
       </article>`;
   }).join("");
-  if (!visible.length) productGrid.innerHTML = '<p class="loading-message">Nenhum produto encontrado nesta categoria.</p>';
+  if (!visible.length) productGrid.innerHTML = '<p class="loading-message">Nenhum produto corresponde à busca. Tente outro nome ou categoria.</p>';
 }
 filterButtons.forEach((button) => {
   button.addEventListener("click", () => {
+    activeFilter = button.dataset.filter || "all";
     filterButtons.forEach((item) => item.classList.toggle("is-active", item === button));
-    renderProducts(button.dataset.filter || "all");
+    renderProducts();
   });
 });
 document.querySelectorAll("[data-category-filter]").forEach((link) => {
   link.addEventListener("click", () => {
-    const filter = link.dataset.categoryFilter || "all";
-    filterButtons.forEach((item) => item.classList.toggle("is-active", item.dataset.filter === filter));
-    renderProducts(filter);
+    activeFilter = link.dataset.categoryFilter || "all";
+    filterButtons.forEach((item) => item.classList.toggle("is-active", item.dataset.filter === activeFilter));
+    renderProducts();
   });
 });
+searchInput?.addEventListener("input", renderProducts);
+sortSelect?.addEventListener("change", renderProducts);
+
 fetch("./products.json")
   .then((response) => {
     if (!response.ok) throw new Error("Não foi possível carregar o catálogo.");
@@ -78,8 +101,7 @@ fetch("./products.json")
   })
   .catch(() => {
     if (productGrid) productGrid.innerHTML = '<p class="loading-message">Não foi possível carregar os produtos. Acesse a loja oficial para consultar o catálogo completo.</p>';
+    if (catalogCount) catalogCount.textContent = "Catálogo indisponível no momento";
   });
 const year = document.querySelector("#year");
 if (year) year.textContent = String(new Date().getFullYear());
-
-// Product cards link to the official Nuvemshop product pages.
