@@ -40,3 +40,9 @@
 .image-placeholder,.product-photo.image-unavailable{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e8e2d8,#d7cec0);color:#71634f;font:italic 17px var(--serif);letter-spacing:.12em}
 .product-photo.image-unavailable img{display:none}
 @media(max-width:600px){.catalog-tools{grid-template-columns:1fr;gap:10px}.catalog-count{text-align:left}.catalog-tools input,.catalog-tools select{min-height:46px}}
+
+/* Direct customer contact */
+.whatsapp-float{position:fixed;right:22px;bottom:22px;z-index:20;display:flex;align-items:center;gap:9px;padding:13px 17px;background:#171615;color:#fff;border:1px solid var(--gold);box-shadow:0 6px 24px rgba(0,0,0,.18);font-size:9px;letter-spacing:.12em;transition:transform .2s,background .2s}
+.whatsapp-float span:first-child{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#111;font-size:15px}
+.whatsapp-float:hover{transform:translateY(-3px);background:#333}
+@media(max-width:600px){.whatsapp-float{right:12px;bottom:12px;padding:11px 13px;font-size:8px}.whatsapp-float span:first-child{width:20px;height:20px}}
