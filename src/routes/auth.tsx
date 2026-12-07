@@ -12,7 +12,10 @@ import { Field } from "@/components/app/ui-bits";
 const AUTH_CALLBACK_ORIGIN = "https://mayagency.lovable.app";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { mode?: "signup" } => (s["mode"] === "signup" ? { mode: "signup" } : {}),
+  validateSearch: (s: Record<string, unknown>): { mode?: "signup"; next?: string } => ({
+    ...(s["mode"] === "signup" ? { mode: "signup" as const } : {}),
+    ...(typeof s["next"] === "string" && /^\\/castings\\/[0-9a-f-]{36}$/i.test(s["next"]) ? { next: s["next"] } : {}),
+  }),
   head: () => ({
     meta: [
       { title: "Entrar — May Company" },
@@ -35,13 +38,15 @@ function AuthPage() {
   const search = Route.useSearch();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"signin" | "signup">(search.mode === "signup" ? "signup" : "signin");
+  const destination = search.next ?? "/painel";
+  const goNext = () => navigate({ to: destination as any });
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sent, setSent] = useState(false);
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => { if (data.session) navigate({ to: "/painel" }); });
+    supabase.auth.getSession().then(({ data }) => { if (data.session) goNext(); });
   }, [navigate]);
 
   async function submit(e: React.FormEvent) {
@@ -55,14 +60,14 @@ function AuthPage() {
     setBusy(true);
     try {
       if (mode === "signup") {
-        const { data, error } = await supabase.auth.signUp({ ...parsed.data, options: { emailRedirectTo: AUTH_CALLBACK_ORIGIN + "/painel" } });
+        const { data, error } = await supabase.auth.signUp({ ...parsed.data, options: { emailRedirectTo: AUTH_CALLBACK_ORIGIN + destination } });
         if (error) throw error;
         if (!data.session) setSent(true);
-        else navigate({ to: "/painel" });
+        else goNext();
       } else {
         const { error } = await supabase.auth.signInWithPassword(parsed.data);
         if (error) throw error;
-        navigate({ to: "/painel" });
+        goNext();
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Erro inesperado";
@@ -75,7 +80,7 @@ function AuthPage() {
   async function google() {
     try {
       const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: AUTH_CALLBACK_ORIGIN + "/auth",
+        redirect_uri: AUTH_CALLBACK_ORIGIN + destination,
       });
       if (result.error) throw result.error;
       if (result.redirected) return;
