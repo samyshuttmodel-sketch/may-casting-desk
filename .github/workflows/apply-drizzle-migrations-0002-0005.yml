@@ -1,0 +1,145 @@
+name: Apply Drizzle migrations 0002–0005
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_production:
+        description: Type APPLY to run migrations 0002, 0003, 0004 and 0005 against the configured database
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: may-casting-desk-drizzle-migrations
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    env:
+      LOVABLE_DB_MIGRATION_URL: ${{ secrets.LOVABLE_DB_MIGRATION_URL }}
+
+    steps:
+      - name: Require explicit confirmation
+        env:
+          CONFIRM_PRODUCTION: ${{ inputs.confirm_production }}
+        shell: bash
+        run: |
+          if [[ "$CONFIRM_PRODUCTION" != "APPLY" ]]; then
+            echo "::error::Confirmation must be exactly APPLY. No database changes were made."
+            exit 1
+          fi
+
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Verify database connection and migration baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$LOVABLE_DB_MIGRATION_URL" || {
+            echo "::error::Missing GitHub Actions secret LOVABLE_DB_MIGRATION_URL."
+            exit 1
+          }
+
+          psql "$LOVABLE_DB_MIGRATION_URL" --no-psqlrc --set=ON_ERROR_STOP=1 <<'SQL'
+          do $$
+          begin
+            if to_regclass('public.models') is null then
+              raise exception 'Preflight failed: public.models is missing. The core schema must exist before migrations 0002–0005.';
+            end if;
+            if to_regclass('public.castings') is null then
+              raise exception 'Preflight failed: public.castings is missing. The core schema must exist before migration 0005.';
+            end if;
+            if to_regclass('drizzle.__drizzle_migrations') is null then
+              raise exception 'Preflight failed: Drizzle migration history table is missing.';
+            end if;
+            if not exists (select 1 from drizzle.__drizzle_migrations where created_at = 1795999562832)
+              or not exists (select 1 from drizzle.__drizzle_migrations where created_at = 1795999593075) then
+              raise exception 'Preflight failed: expected Drizzle baseline migrations 0000 and 0001 were not both found. No migrations were run.';
+            end if;
+          end
+          $$;
+          select current_database() as database_name,
+                 current_user as database_user,
+                 count(*) as recorded_drizzle_migrations
+          from drizzle.__drizzle_migrations;
+          SQL
+
+      - name: Apply Drizzle migrations in journal order
+        run: npx drizzle-kit migrate
+
+      - name: Verify migrations 0002–0005
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$LOVABLE_DB_MIGRATION_URL" --no-psqlrc --set=ON_ERROR_STOP=1 <<'SQL'
+          do $$
+          declare
+            course_policies integer;
+            finance_policies integer;
+          begin
+            if to_regclass('public.course_enrollments') is null then
+              raise exception 'Verification failed: course_enrollments is missing.';
+            end if;
+            if not exists (
+              select 1 from information_schema.columns
+              where table_schema = 'public' and table_name = 'models' and column_name = 'data_consent_at'
+            ) then
+              raise exception 'Verification failed: models.data_consent_at is missing.';
+            end if;
+            if to_regclass('public.finance_entries') is null then
+              raise exception 'Verification failed: finance_entries is missing.';
+            end if;
+            if to_regprocedure('public.set_finance_entry_updated_at()') is null then
+              raise exception 'Verification failed: finance updated_at trigger function is missing.';
+            end if;
+            if to_regprocedure('public.get_public_casting_invite(uuid)') is null then
+              raise exception 'Verification failed: public casting invite function is missing.';
+            end if;
+            if not coalesce((select relrowsecurity from pg_class where oid = to_regclass('public.course_enrollments')), false) then
+              raise exception 'Verification failed: RLS is not enabled on course_enrollments.';
+            end if;
+            if not coalesce((select relrowsecurity from pg_class where oid = to_regclass('public.finance_entries')), false) then
+              raise exception 'Verification failed: RLS is not enabled on finance_entries.';
+            end if;
+            select count(*) into course_policies from pg_policies
+              where schemaname = 'public' and tablename = 'course_enrollments';
+            if course_policies < 3 then
+              raise exception 'Verification failed: expected at least 3 course enrollment policies, found %.', course_policies;
+            end if;
+            select count(*) into finance_policies from pg_policies
+              where schemaname = 'public' and tablename = 'finance_entries';
+            if finance_policies < 4 then
+              raise exception 'Verification failed: expected 4 finance policies, found %.', finance_policies;
+            end if;
+            if not exists (select 1 from drizzle.__drizzle_migrations where created_at = 1796000000000)
+              or not exists (select 1 from drizzle.__drizzle_migrations where created_at = 1796400000000)
+              or not exists (select 1 from drizzle.__drizzle_migrations where created_at = 1796500000000)
+              or not exists (select 1 from drizzle.__drizzle_migrations where created_at = 1796600000000) then
+              raise exception 'Verification failed: Drizzle history does not contain all migrations 0002–0005.';
+            end if;
+          end
+          $$;
+
+          select
+            to_regclass('public.course_enrollments') is not null as course_enrollments_ready,
+            exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'models' and column_name = 'data_consent_at') as consent_timestamp_ready,
+            to_regclass('public.finance_entries') is not null as finance_ledger_ready,
+            to_regprocedure('public.get_public_casting_invite(uuid)') is not null as public_invite_ready;
+          SQL
