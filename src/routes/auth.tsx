@@ -14,7 +14,7 @@ const AUTH_CALLBACK_ORIGIN = "https://mayagency.lovable.app";
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { mode?: "signup"; next?: string } => ({
     ...(s["mode"] === "signup" ? { mode: "signup" as const } : {}),
-    ...(typeof s["next"] === "string" && /^\\/castings\\/[0-9a-f-]{36}$/i.test(s["next"]) ? { next: s["next"] } : {}),
+    ...(typeof s["next"] === "string" && s["next"].startsWith("/castings/") && /^[0-9a-f-]{36}$/i.test(s["next"].slice(10)) ? { next: s["next"] } : {}),
   }),
   head: () => ({
     meta: [
