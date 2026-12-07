@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { Download, Search } from "lucide-react";
+import { Download, Search, Copy, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { modelsQuery, participantsQuery, type Casting, type Model, type Participant } from "@/lib/queries";
@@ -220,8 +220,37 @@ export function InviteCandidates({ casting, participants }: { casting: Casting; 
     await qc.invalidateQueries({ queryKey: ["casting", casting.id] });
   }
 
+  const inviteUrl = (typeof window !== "undefined" ? window.location.origin : "https://mayagency.lovable.app") + "/convite/" + casting.id;
+  const inviteMessage = [
+    "A May Company convida você para participar de um casting.",
+    casting.title,
+    casting.event_date ? "Data: " + casting.event_date.split("-").reverse().join("/") : null,
+    casting.show_fee && casting.fee != null ? "Cachê: " + new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(casting.fee) : null,
+    "Confira os detalhes e manifeste seu interesse pelo link:",
+    inviteUrl,
+  ].filter(Boolean).join("\n");
+
+  async function copyInviteLink() {
+    try {
+      await navigator.clipboard.writeText(inviteUrl);
+      toast.success("Link do convite copiado.");
+    } catch {
+      toast.error("Não foi possível copiar automaticamente. Selecione o link para copiar.");
+    }
+  }
+
   return (
     <section>
+      <div className="mb-8 border border-border bg-card p-4 sm:p-5">
+        <p className="eyebrow">Convite externo</p>
+        <h3 className="mt-2 font-display text-2xl">Compartilhar fora do site</h3>
+        <p className="mt-2 text-sm text-muted-foreground">Envie este link pelo WhatsApp ou copie para compartilhar em qualquer canal. A página pública mostra apenas os detalhes do casting, sem notas internas.</p>
+        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+          <Input readOnly value={inviteUrl} aria-label="Link público do convite" />
+          <Button type="button" variant="outline" onClick={copyInviteLink}><Copy className="size-4" /> Copiar link</Button>
+          <Button type="button" onClick={() => window.open("https://wa.me/?text=" + encodeURIComponent(inviteMessage), "_blank", "noopener,noreferrer")}><Share2 className="size-4" /> WhatsApp</Button>
+        </div>
+      </div>
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div><p className="eyebrow">Casting privado ou seleção dirigida</p><h2 className="mt-1 font-display text-3xl">Convidar modelos aprovados</h2></div>
         <Dialog open={open} onOpenChange={setOpen}>
