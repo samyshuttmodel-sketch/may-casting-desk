@@ -33,7 +33,7 @@ function PublicCastingInvite() {
   const { data, isLoading } = useQuery({
     queryKey: ["public-casting-invite", id],
     queryFn: async () => {
-      const { data, error } = await (supabase as any).rpc("get_public_casting_invite", { _casting_id: id });
+      const { data, error } = await supabase.rpc("get_public_casting_invite" as never, { _casting_id: id } as never);
       if (error) throw error;
       return data as PublicCasting | null;
     },
@@ -74,8 +74,8 @@ function PublicCastingInvite() {
         <h2 className="font-display text-3xl">Tem interesse nesta oportunidade?</h2>
         <p className="mt-2 max-w-xl text-sm text-muted-foreground">Entre ou crie sua conta na May Company para continuar. A equipe da agência fará a avaliação e acompanhará sua participação pelo painel de castings.</p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Button asChild><Link to="/auth" search={{ mode: "signup", next: "/castings/" + data.id } as any}>Quero participar</Link></Button>
-          <Button asChild variant="outline"><Link to="/auth" search={{ next: "/castings/" + data.id } as any}>Já tenho cadastro</Link></Button>
+          <Button asChild><Link to="/auth" search={{ mode: "signup", next: "/castings/" + data.id }}>Quero participar</Link></Button>
+          <Button asChild variant="outline"><Link to="/auth" search={{ next: "/castings/" + data.id }}>Já tenho cadastro</Link></Button>
         </div>
       </section>
       <p className="border-t border-border pt-5 text-xs text-muted-foreground">May Company · Oportunidades oficiais de casting</p>
