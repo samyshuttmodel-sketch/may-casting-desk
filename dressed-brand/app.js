@@ -32,6 +32,9 @@ function safeProductUrl(value) {
     return OFFICIAL_STORE;
   }
 }
+function normalizeSearch(value) {
+  return String(value ?? "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("pt-BR");
+}
 function categoryLabel(category) {
   return category === "clothing" ? "ROUPAS" : category === "eyewear" ? "ÓCULOS" : "ACESSÓRIOS";
 }
@@ -42,10 +45,10 @@ function priceValue(value) {
 }
 function renderProducts() {
   if (!productGrid) return;
-  const term = (searchInput?.value || "").trim().toLocaleLowerCase("pt-BR");
+  const term = normalizeSearch((searchInput?.value || "").trim());
   let visible = allProducts.filter((product) => {
     const matchesCategory = activeFilter === "all" || product.category === activeFilter;
-    const matchesSearch = !term || String(product.name || "").toLocaleLowerCase("pt-BR").includes(term);
+    const matchesSearch = !term || normalizeSearch(product.name).includes(term);
     return matchesCategory && matchesSearch;
   });
   const sort = sortSelect?.value || "featured";
@@ -75,14 +78,22 @@ function renderProducts() {
 filterButtons.forEach((button) => {
   button.addEventListener("click", () => {
     activeFilter = button.dataset.filter || "all";
-    filterButtons.forEach((item) => item.classList.toggle("is-active", item === button));
+    filterButtons.forEach((item) => {
+      const selected = item === button;
+      item.classList.toggle("is-active", selected);
+      item.setAttribute("aria-pressed", String(selected));
+    });
     renderProducts();
   });
 });
 document.querySelectorAll("[data-category-filter]").forEach((link) => {
   link.addEventListener("click", () => {
     activeFilter = link.dataset.categoryFilter || "all";
-    filterButtons.forEach((item) => item.classList.toggle("is-active", item.dataset.filter === activeFilter));
+    filterButtons.forEach((item) => {
+      const selected = item.dataset.filter === activeFilter;
+      item.classList.toggle("is-active", selected);
+      item.setAttribute("aria-pressed", String(selected));
+    });
     renderProducts();
   });
 });
