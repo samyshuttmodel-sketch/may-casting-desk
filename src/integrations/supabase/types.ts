@@ -297,6 +297,58 @@ export type Database = {
         }
         Relationships: []
       }
+      finance_entries: {
+        Row: {
+          amount: number
+          category: string
+          counterparty: string | null
+          created_at: string
+          created_by: string | null
+          description: string
+          direction: string
+          due_date: string | null
+          id: string
+          notes: string | null
+          payment_method: string | null
+          reference: string | null
+          settled_at: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          category: string
+          counterparty?: string | null
+          created_at?: string
+          created_by?: string | null
+          description: string
+          direction: string
+          due_date?: string | null
+          id?: string
+          notes?: string | null
+          payment_method?: string | null
+          reference?: string | null
+          settled_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          category?: string
+          counterparty?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          direction?: string
+          due_date?: string | null
+          id?: string
+          notes?: string | null
+          payment_method?: string | null
+          reference?: string | null
+          settled_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       message_templates: {
         Row: {
           body: string
