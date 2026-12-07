@@ -54,7 +54,7 @@ function Ficha() {
       <div className="grid gap-10 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <aside className="space-y-6">
           <SignedImage path={m.avatar_path} alt={m.full_name} className="aspect-[3/4] w-full" />
-          <ReviewPanel model={m} polaroidPaths={media.filter((x) => x.kind === "polaroid").map((x) => x.path)} onDeleted={() => navigate({ to: "/modelos/" })} />
+          <ReviewPanel model={m} polaroidPaths={media.filter((x) => x.kind === "polaroid").map((x) => x.path)} onDeleted={() => navigate({ to: "/modelos" })} />
         </aside>
         <Tabs defaultValue="dados">
           <TabsList className="mb-6 flex-wrap">
