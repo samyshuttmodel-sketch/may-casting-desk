@@ -46,7 +46,7 @@ function AuthPage() {
   const [sent, setSent] = useState(false);
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => { if (data.session) goNext(); });
-  }, [navigate, destination]);
+  }, [destination]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
