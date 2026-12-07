@@ -6,7 +6,7 @@ Vitrine responsiva para a DRESSED BRAND, com checkout e gestão de pedidos prese
 
 - `index.html`: página inicial e navegação.
 - `styles.css`: identidade visual editorial, responsividade e componentes.
-- `app.js`: menu mobile, filtros e renderização do catálogo.
+- `app.js`: menu mobile, filtros acessíveis, busca sem distinção de acentos, ordenação e renderização do catálogo.
 - `products.json`: produtos, preços observados, imagens e links individuais da loja oficial.
 
 ## Identidade visual
@@ -30,13 +30,12 @@ Os preços e a disponibilidade podem mudar. A compra e a confirmação de estoqu
 Projeto de prévia separado no Cloudflare Pages: `dressedbrand-preview`.
 O projeto principal `dressedbrand` não deve ser alterado até a validação final.
 
-## Validação pendente
+## Validação
 
-- Confirmar a renderização de todas as imagens e do logotipo.
-- Testar os links individuais de todos os produtos.
-- Menu móvel e filtro de categoria ÓCULOS testados em viewport de 390 px; o filtro exibiu exatamente os 2 produtos dessa categoria.
-- Pendente: adicionar produto ao carrinho e avançar até a etapa anterior ao pagamento, sem concluir pedido real.
-- Validar preços e estoque no checkout.
+- GitHub Actions valida sintaxe JavaScript, estrutura e IDs do catálogo, links da loja e navegação da página de locação.
+- A prévia Cloudflare Pages foi publicada com sucesso a partir da branch isolada.
+- Acesso visual completo em dispositivos reais, conferência de todas as imagens e teste de navegação até a etapa anterior ao pagamento ainda precisam de verificação manual.
+- Não há carrinho próprio: a compra e o checkout permanecem na Nuvemshop.
 
 
 ## Preview isolada
