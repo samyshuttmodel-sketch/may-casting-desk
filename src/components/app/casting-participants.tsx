@@ -228,7 +228,7 @@ export function InviteCandidates({ casting, participants }: { casting: Casting; 
     casting.show_fee && casting.fee != null ? "Cachê: " + new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(casting.fee) : null,
     "Confira os detalhes e manifeste seu interesse pelo link:",
     inviteUrl,
-  ].filter(Boolean).join("\\n");
+  ].filter(Boolean).join("\n");
 
   async function copyInviteLink() {
     try {
