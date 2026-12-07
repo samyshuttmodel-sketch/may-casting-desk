@@ -15,11 +15,13 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as InscricaoCursosRouteImport } from './routes/inscricao-cursos'
 import { Route as AuthenticatedCalendarioRouteImport } from './routes/_authenticated/calendario'
 import { Route as AuthenticatedCursosRouteImport } from './routes/_authenticated/cursos'
+import { Route as AuthenticatedFinanceiroRouteImport } from './routes/_authenticated/financeiro'
 import { Route as AuthenticatedMensagensRouteImport } from './routes/_authenticated/mensagens'
 import { Route as AuthenticatedNotificacoesRouteImport } from './routes/_authenticated/notificacoes'
 import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
 import { Route as AuthenticatedRelatoriosRouteImport } from './routes/_authenticated/relatorios'
+import { Route as ConviteIdRouteImport } from './routes/convite.$id'
 import { Route as PortfolioTokenRouteImport } from './routes/portfolio.$token'
 import { Route as AuthenticatedBookingsIndexRouteImport } from './routes/_authenticated/bookings.index'
 import { Route as AuthenticatedBookingsIdRouteImport } from './routes/_authenticated/bookings.$id'
@@ -62,6 +64,11 @@ const AuthenticatedCursosRoute = AuthenticatedCursosRouteImport.update({
   path: '/cursos',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedFinanceiroRoute = AuthenticatedFinanceiroRouteImport.update({
+  id: '/financeiro',
+  path: '/financeiro',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedMensagensRoute = AuthenticatedMensagensRouteImport.update({
   id: '/mensagens',
   path: '/mensagens',
@@ -87,6 +94,11 @@ const AuthenticatedRelatoriosRoute = AuthenticatedRelatoriosRouteImport.update({
   id: '/relatorios',
   path: '/relatorios',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ConviteIdRoute = ConviteIdRouteImport.update({
+  id: '/convite/$id',
+  path: '/convite/$id',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const PortfolioTokenRoute = PortfolioTokenRouteImport.update({
   id: '/portfolio/$token',
@@ -163,11 +175,13 @@ export interface FileRoutesByFullPath {
   '/inscricao-cursos': typeof InscricaoCursosRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
   '/cursos': typeof AuthenticatedCursosRoute
+  '/financeiro': typeof AuthenticatedFinanceiroRoute
   '/mensagens': typeof AuthenticatedMensagensRoute
   '/notificacoes': typeof AuthenticatedNotificacoesRoute
   '/painel': typeof AuthenticatedPainelRoute
   '/perfil': typeof AuthenticatedPerfilRoute
   '/relatorios': typeof AuthenticatedRelatoriosRoute
+  '/convite/$id': typeof ConviteIdRoute
   '/portfolio/$token': typeof PortfolioTokenRoute
   '/bookings/$id': typeof AuthenticatedBookingsIdRoute
   '/bookings/novo': typeof AuthenticatedBookingsNovoRoute
@@ -187,11 +201,13 @@ export interface FileRoutesByTo {
   '/inscricao-cursos': typeof InscricaoCursosRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
   '/cursos': typeof AuthenticatedCursosRoute
+  '/financeiro': typeof AuthenticatedFinanceiroRoute
   '/mensagens': typeof AuthenticatedMensagensRoute
   '/notificacoes': typeof AuthenticatedNotificacoesRoute
   '/painel': typeof AuthenticatedPainelRoute
   '/perfil': typeof AuthenticatedPerfilRoute
   '/relatorios': typeof AuthenticatedRelatoriosRoute
+  '/convite/$id': typeof ConviteIdRoute
   '/portfolio/$token': typeof PortfolioTokenRoute
   '/bookings/$id': typeof AuthenticatedBookingsIdRoute
   '/bookings/novo': typeof AuthenticatedBookingsNovoRoute
@@ -213,11 +229,13 @@ export interface FileRoutesById {
   '/inscricao-cursos': typeof InscricaoCursosRoute
   '/_authenticated/calendario': typeof AuthenticatedCalendarioRoute
   '/_authenticated/cursos': typeof AuthenticatedCursosRoute
+  '/_authenticated/financeiro': typeof AuthenticatedFinanceiroRoute
   '/_authenticated/mensagens': typeof AuthenticatedMensagensRoute
   '/_authenticated/notificacoes': typeof AuthenticatedNotificacoesRoute
   '/_authenticated/painel': typeof AuthenticatedPainelRoute
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
   '/_authenticated/relatorios': typeof AuthenticatedRelatoriosRoute
+  '/convite/$id': typeof ConviteIdRoute
   '/portfolio/$token': typeof PortfolioTokenRoute
   '/_authenticated/bookings/$id': typeof AuthenticatedBookingsIdRoute
   '/_authenticated/bookings/novo': typeof AuthenticatedBookingsNovoRoute
@@ -239,11 +257,13 @@ export interface FileRouteTypes {
     | '/inscricao-cursos'
     | '/calendario'
     | '/cursos'
+    | '/financeiro'
     | '/mensagens'
     | '/notificacoes'
     | '/painel'
     | '/perfil'
     | '/relatorios'
+    | '/convite/$id'
     | '/portfolio/$token'
     | '/bookings/$id'
     | '/bookings/novo'
@@ -263,11 +283,13 @@ export interface FileRouteTypes {
     | '/inscricao-cursos'
     | '/calendario'
     | '/cursos'
+    | '/financeiro'
     | '/mensagens'
     | '/notificacoes'
     | '/painel'
     | '/perfil'
     | '/relatorios'
+    | '/convite/$id'
     | '/portfolio/$token'
     | '/bookings/$id'
     | '/bookings/novo'
@@ -288,11 +310,13 @@ export interface FileRouteTypes {
     | '/inscricao-cursos'
     | '/_authenticated/calendario'
     | '/_authenticated/cursos'
+    | '/_authenticated/financeiro'
     | '/_authenticated/mensagens'
     | '/_authenticated/notificacoes'
     | '/_authenticated/painel'
     | '/_authenticated/perfil'
     | '/_authenticated/relatorios'
+    | '/convite/$id'
     | '/portfolio/$token'
     | '/_authenticated/bookings/$id'
     | '/_authenticated/bookings/novo'
@@ -312,6 +336,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   InscricaoCursosRoute: typeof InscricaoCursosRoute
+  ConviteIdRoute: typeof ConviteIdRoute
   PortfolioTokenRoute: typeof PortfolioTokenRoute
 }
 
@@ -359,6 +384,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCursosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/financeiro': {
+      id: '/_authenticated/financeiro'
+      path: '/financeiro'
+      fullPath: '/financeiro'
+      preLoaderRoute: typeof AuthenticatedFinanceiroRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/mensagens': {
       id: '/_authenticated/mensagens'
       path: '/mensagens'
@@ -393,6 +425,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/relatorios'
       preLoaderRoute: typeof AuthenticatedRelatoriosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/convite/$id': {
+      id: '/convite/$id'
+      path: '/convite/$id'
+      fullPath: '/convite/$id'
+      preLoaderRoute: typeof ConviteIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/portfolio/$token': {
       id: '/portfolio/$token'
@@ -484,6 +523,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedCalendarioRoute: typeof AuthenticatedCalendarioRoute
   AuthenticatedCursosRoute: typeof AuthenticatedCursosRoute
+  AuthenticatedFinanceiroRoute: typeof AuthenticatedFinanceiroRoute
   AuthenticatedMensagensRoute: typeof AuthenticatedMensagensRoute
   AuthenticatedNotificacoesRoute: typeof AuthenticatedNotificacoesRoute
   AuthenticatedPainelRoute: typeof AuthenticatedPainelRoute
@@ -505,6 +545,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCalendarioRoute: AuthenticatedCalendarioRoute,
   AuthenticatedCursosRoute: AuthenticatedCursosRoute,
+  AuthenticatedFinanceiroRoute: AuthenticatedFinanceiroRoute,
   AuthenticatedMensagensRoute: AuthenticatedMensagensRoute,
   AuthenticatedNotificacoesRoute: AuthenticatedNotificacoesRoute,
   AuthenticatedPainelRoute: AuthenticatedPainelRoute,
@@ -531,6 +572,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   InscricaoCursosRoute: InscricaoCursosRoute,
+  ConviteIdRoute: ConviteIdRoute,
   PortfolioTokenRoute: PortfolioTokenRoute,
 }
 export const routeTree = rootRouteImport
