@@ -220,7 +220,7 @@ export function InviteCandidates({ casting, participants }: { casting: Casting; 
     await qc.invalidateQueries({ queryKey: ["casting", casting.id] });
   }
 
-  const inviteUrl = window.location.origin + "/convite/" + casting.id;
+  const inviteUrl = (typeof window !== "undefined" ? window.location.origin : "https://mayagency.lovable.app") + "/convite/" + casting.id;
   const inviteMessage = [
     "A May Company convida você para participar de um casting.",
     casting.title,
