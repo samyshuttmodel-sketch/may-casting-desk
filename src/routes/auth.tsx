@@ -47,7 +47,7 @@ function AuthPage() {
   const [sent, setSent] = useState(false);
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => { if (data.session) goNext(); });
-  }, [navigate]);
+  }, [navigate, destination]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -84,7 +84,7 @@ function AuthPage() {
       });
       if (result.error) throw result.error;
       if (result.redirected) return;
-      navigate({ to: "/painel" });
+      goNext();
     } catch (err) {
       const message = err instanceof Error ? err.message : "Erro inesperado";
       toast.error("Não foi possível entrar com Google: " + message);
