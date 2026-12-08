@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { Suspense, useState, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
@@ -50,13 +50,18 @@ function CastingPage() {
         <main className="min-w-0">
           {session.isStaff ? (
             <Tabs value={tab} onValueChange={setTab}>
-              <TabsList className="mb-7 flex-wrap">
+              <TabsList className="mb-7 h-auto max-w-full flex-wrap">
                 <TabsTrigger value="shortlist">Shortlist <span className="ml-1 text-xs">{rows.length}</span></TabsTrigger>
                 <TabsTrigger value="convidar">Convidar modelos</TabsTrigger>
                 <TabsTrigger value="editar">Editar casting</TabsTrigger>
               </TabsList>
+              {tab === "convidar" && <CastingShareLink casting={casting} />}
               <TabsContent value="shortlist"><StaffShortlist casting={casting} participants={rows} /></TabsContent>
-              <TabsContent value="convidar"><CastingShareLink casting={casting} /><InviteCandidates casting={casting} participants={rows} /></TabsContent>
+              <TabsContent value="convidar">
+                <Suspense fallback={<p role="status" className="py-4 text-sm text-muted-foreground">Carregando modelos…</p>}>
+                  <InviteCandidates casting={casting} participants={rows} />
+                </Suspense>
+              </TabsContent>
               <TabsContent value="editar"><CastingForm casting={casting} onSaved={() => setTab("shortlist")} /></TabsContent>
             </Tabs>
           ) : <ModelParticipation casting={casting} participants={rows} />}
