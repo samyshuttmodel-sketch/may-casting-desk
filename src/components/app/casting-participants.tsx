@@ -57,7 +57,8 @@ function ApplicationPanel({ casting }: { casting: Casting }) {
   return (
     <section className="border border-border bg-card p-5 sm:p-6">
       <p className="eyebrow">Sua participação</p>
-      <h2 className="mt-2 font-display text-3xl">Inscrição neste casting</h2>
+      <h2 className="mt-2 font-display text-3xl">Manifestar interesse neste casting</h2>
+      <p className="mt-3 text-sm text-muted-foreground">Você pode se candidatar mesmo que seu cadastro ainda esteja em análise pela May Company. A inscrição neste casting não significa aprovação automática na agência.</p>
       {!allowed ? (
         <p className="mt-4 text-sm text-muted-foreground">As inscrições não estão abertas ou o prazo já terminou.</p>
       ) : (
@@ -141,7 +142,7 @@ export function StaffShortlist({ casting, participants }: { casting: Casting; pa
           <div className="border border-border bg-card p-4"><p className="font-display text-3xl tabular-nums">{participants.filter((p) => ["disponivel", "confirmado", "contratado"].includes(p.status)).length}</p><p className="mt-1 text-xs text-muted-foreground">Disponíveis / confirmados</p></div>
           <div className="border border-border bg-card p-4"><p className="font-display text-3xl tabular-nums">{participants.filter((p) => ["convite_recebido", "aguardando_resposta", "inscrito", "info_solicitada"].includes(p.status)).length}</p><p className="mt-1 text-xs text-muted-foreground">Aguardando retorno</p></div>
         </div>
-        <p className="mt-3 text-xs text-muted-foreground">As inscrições espontâneas mostram os modelos que se candidataram pelo acesso ao casting. A lista abaixo identifica a origem de cada participação.</p>
+        <p className="mt-3 text-xs text-muted-foreground">Modelos com cadastro pendente ou em ajustes também podem se candidatar. A equipe verá cada inscrição nesta lista e fará a avaliação do perfil separadamente. A origem identifica inscrições espontâneas e convites enviados pela agência.</p>
       </div>
       {participants.length === 0 ? <EmptyState title="Nenhuma participação ainda">Convide modelos na aba “Convidar” ou abra o casting para inscrições.</EmptyState> : (
         <div className="space-y-10">
