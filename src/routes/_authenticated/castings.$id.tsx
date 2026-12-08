@@ -11,7 +11,7 @@ import { useSession } from "@/lib/use-session";
 import { CASTING_STATUS, categoryLabel, jobTypeLabel } from "@/lib/constants";
 import { brl, fmtDate } from "@/lib/model-utils";
 import { CastingForm } from "@/components/app/casting-form";
-import { InviteCandidates, ModelParticipation, StaffShortlist, type ParticipantWithModel } from "@/components/app/casting-participants";
+import { CastingShareLink, InviteCandidates, ModelParticipation, StaffShortlist, type ParticipantWithModel } from "@/components/app/casting-participants";
 import { EmptyState, PageHeader, Tag, statusTone } from "@/components/app/ui-bits";
 import { Button } from "@/components/ui/button";
 import {
@@ -56,7 +56,7 @@ function CastingPage() {
                 <TabsTrigger value="editar">Editar casting</TabsTrigger>
               </TabsList>
               <TabsContent value="shortlist"><StaffShortlist casting={casting} participants={rows} /></TabsContent>
-              <TabsContent value="convidar"><InviteCandidates casting={casting} participants={rows} /></TabsContent>
+              <TabsContent value="convidar"><CastingShareLink casting={casting} /><InviteCandidates casting={casting} participants={rows} /></TabsContent>
               <TabsContent value="editar"><CastingForm casting={casting} onSaved={() => setTab("shortlist")} /></TabsContent>
             </Tabs>
           ) : <ModelParticipation casting={casting} participants={rows} />}
