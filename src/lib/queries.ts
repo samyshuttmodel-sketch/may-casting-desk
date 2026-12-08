@@ -64,7 +64,21 @@ export const castingsQuery = () =>
 export const castingQuery = (id: string) =>
   queryOptions({
     queryKey: ["casting", id],
-    queryFn: async () => must(await supabase.from("castings").select("*").eq("id", id).maybeSingle()),
+    queryFn: async (): Promise<Casting | null> => {
+      // First use the normal RLS-protected query. If the casting is shared
+      // externally, an authenticated recipient may not have a participant row
+      // yet, so use the narrowly scoped invite lookup for this exact UUID.
+      const visible = must(await supabase.from("castings").select("*").eq("id", id).maybeSingle());
+      if (visible) return visible;
+
+      const inviteLookup = supabase.rpc as unknown as (
+        name: string,
+        args: { _casting_id: string },
+      ) => Promise<{ data: Casting[] | null; error: { message: string } | null }>;
+      const shared = await inviteLookup("get_casting_for_invite", { _casting_id: id });
+      if (shared.error) throw new Error(shared.error.message);
+      return shared.data?.[0] ?? null;
+    },
   });
 
 export const participantsQuery = (castingId: string) =>

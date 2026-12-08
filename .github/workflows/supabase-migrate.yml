@@ -98,6 +98,12 @@ jobs:
         run: |
           psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f drizzle/migrations/0004_admin_finance_ledger.sql
 
+      - name: Apply external casting invite lookup
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f drizzle/migrations/0005_external_casting_invite_lookup.sql
+
 
       - name: Verify installed schema, RLS and policies
         env:
@@ -128,6 +134,9 @@ jobs:
             end if;
             if to_regclass('public.finance_entries') is null then
               raise exception 'Verification failed: public.finance_entries does not exist.';
+            end if;
+            if to_regprocedure('public.get_casting_for_invite(uuid)') is null then
+              raise exception 'Verification failed: public.get_casting_for_invite(uuid) does not exist.';
             end if;
             if not coalesce((select relrowsecurity from pg_class where oid = to_regclass('public.finance_entries')), false) then
               raise exception 'Verification failed: RLS is not enabled for finance_entries.';
