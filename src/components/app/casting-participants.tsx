@@ -133,6 +133,16 @@ export function StaffShortlist({ casting, participants }: { casting: Casting; pa
         <div><p className="eyebrow">Seleção</p><h2 className="mt-1 font-display text-3xl">Shortlist · {participants.length} participante(s)</h2></div>
         <Button variant="outline" disabled={participants.length === 0} onClick={() => downloadCastingCsv(casting.title, participants as CastingExportRow[])}><Download className="size-4" /> Exportar CSV</Button>
       </div>
+      <div className="mb-8">
+        <p className="eyebrow mb-3">Acompanhamento das inscrições</p>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="border border-border bg-card p-4"><p className="font-display text-3xl tabular-nums">{participants.filter((p) => p.source === "inscricao").length}</p><p className="mt-1 text-xs text-muted-foreground">Inscrições espontâneas</p></div>
+          <div className="border border-border bg-card p-4"><p className="font-display text-3xl tabular-nums">{participants.filter((p) => p.source === "convite").length}</p><p className="mt-1 text-xs text-muted-foreground">Convites enviados</p></div>
+          <div className="border border-border bg-card p-4"><p className="font-display text-3xl tabular-nums">{participants.filter((p) => ["disponivel", "confirmado", "contratado"].includes(p.status)).length}</p><p className="mt-1 text-xs text-muted-foreground">Disponíveis / confirmados</p></div>
+          <div className="border border-border bg-card p-4"><p className="font-display text-3xl tabular-nums">{participants.filter((p) => ["convite_recebido", "aguardando_resposta", "inscrito", "info_solicitada"].includes(p.status)).length}</p><p className="mt-1 text-xs text-muted-foreground">Aguardando retorno</p></div>
+        </div>
+        <p className="mt-3 text-xs text-muted-foreground">As inscrições espontâneas mostram os modelos que se candidataram pelo acesso ao casting. A lista abaixo identifica a origem de cada participação.</p>
+      </div>
       {participants.length === 0 ? <EmptyState title="Nenhuma participação ainda">Convide modelos na aba “Convidar” ou abra o casting para inscrições.</EmptyState> : (
         <div className="space-y-10">
           {SHORTLIST_GROUPS.map(([group, label]) => {
