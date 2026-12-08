@@ -220,7 +220,7 @@ export function InviteCandidates({ casting, participants }: { casting: Casting; 
     await qc.invalidateQueries({ queryKey: ["casting", casting.id] });
   }
 
-  const inviteUrl = (typeof window !== "undefined" ? window.location.origin : "https://mayagency.lovable.app") + "/convite/" + casting.id;
+  const inviteUrl = (typeof window !== "undefined" ? window.location.origin : "https://mayagency.lovable.app") + "/auth?next=" + encodeURIComponent("/castings/" + casting.id);
   const inviteMessage = [
     "A May Company convida você para participar de um casting.",
     casting.title,
@@ -244,7 +244,7 @@ export function InviteCandidates({ casting, participants }: { casting: Casting; 
       <div className="mb-8 border border-border bg-card p-4 sm:p-5">
         <p className="eyebrow">Convite externo</p>
         <h3 className="mt-2 font-display text-2xl">Compartilhar fora do site</h3>
-        <p className="mt-2 text-sm text-muted-foreground">Envie este link pelo WhatsApp ou copie para compartilhar em qualquer canal. A página pública mostra apenas os detalhes do casting, sem notas internas.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Compartilhe o acesso ao casting pelo WhatsApp. A pessoa poderá entrar ou criar uma conta para consultar a oportunidade.</p>
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
           <Input readOnly value={inviteUrl} aria-label="Link público do convite" />
           <Button type="button" variant="outline" onClick={copyInviteLink}><Copy className="size-4" /> Copiar link</Button>
