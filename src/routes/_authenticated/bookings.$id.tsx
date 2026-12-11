@@ -123,15 +123,15 @@ function BookingDetail() {
         <aside className="space-y-5">
           <section className="border border-border p-4">
             <h2 className="font-display text-xl">Financeiro</h2>
-            {session.isStaff ? <>
+            {session.role === "admin" ? <>
               <div className="mt-4 space-y-3">
                 <div><p className="eyebrow">Cachê bruto</p><p className="font-display text-2xl">{brl(booking.fee)}</p></div>
                 <div><p className="eyebrow">Comissão da agência · {booking.commission_pct}%</p><p className="text-lg">{brl(booking.agency_amount)}</p></div>
                 <div><p className="eyebrow">Líquido do modelo</p><p className="font-display text-2xl">{brl(booking.model_net)}</p></div>
               </div>
-            </> : <div className="mt-4"><p className="eyebrow">Seu cachê líquido</p><p className="font-display text-3xl">{brl(booking.model_net)}</p></div>}
-            {row("Forma de pagamento", booking.payment_method)}
-            {row("Previsão de pagamento", fmtDate(booking.payment_due))}
+            </> : <p className="mt-4 text-sm text-muted-foreground">As informações financeiras são restritas ao administrador.</p>}
+            {session.role === "admin" && row("Forma de pagamento", booking.payment_method)}
+            {session.role === "admin" && row("Previsão de pagamento", fmtDate(booking.payment_due))}
           </section>
           {session.isStaff && <section className="space-y-4 border border-border p-4">
             <h2 className="font-display text-xl">Atualizar booking</h2>
