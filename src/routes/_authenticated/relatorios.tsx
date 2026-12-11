@@ -15,7 +15,7 @@ export const Route=createFileRoute("/_authenticated/relatorios")({head:()=>({met
 function csvCell(v:unknown){let s=String(v??"");if(/^[=+@\\-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
 function download(rows:(string | number | null)[][],name:string){const csv="\uFEFF"+rows.map(r=>r.map(csvCell).join(";")).join("\r\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));const a=document.createElement("a");a.href=url;a.download=name;a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function Reports(){
- const session=useSession();if(!session.isStaff)return <Restricted/>;return <ReportData/>;
+ const session=useSession();if(session.role !== "admin")return <Restricted/>;return <ReportData/>;
 }
 function ReportData(){
  const {data:bookings}=useSuspenseQuery(bookingsQuery());const {data:models}=useSuspenseQuery(modelsQuery());const {data:castings}=useSuspenseQuery(castingsQuery());
