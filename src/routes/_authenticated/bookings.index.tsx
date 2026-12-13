@@ -40,12 +40,12 @@ function BookingsPage() {
 
   return (
     <>
-      <PageHeader eyebrow={session.isStaff ? "Operação · Financeiro" : "Sua agenda"} title={session.isStaff ? "Bookings" : "Meus trabalhos"} description={session.role === "admin" ? "Acompanhe contratações, datas, cachês e pagamentos." : session.isStaff ? "Acompanhe contratações, datas e instruções de produção." : "Consulte seus trabalhos confirmados e as instruções de cada produção."}>
+      <PageHeader eyebrow={session.role === "admin" ? "Operação · Financeiro" : session.isStaff ? "Operação · Bookings" : "Sua agenda"} title={session.isStaff ? "Bookings" : "Meus trabalhos"} description={session.role === "admin" ? "Acompanhe contratações, datas, cachês e pagamentos." : session.isStaff ? "Acompanhe contratações, datas e instruções de produção." : "Consulte seus trabalhos confirmados e as instruções de cada produção."}>
         {session.isStaff && <Button asChild><Link to="/bookings/novo"><Plus className="mr-2 size-4" /> Novo booking</Link></Button>}
       </PageHeader>
 
       {session.isStaff && (
-        <div className="mb-7 grid gap-3 sm:grid-cols-3">
+        <div className={`mb-7 grid gap-3 ${session.role === "admin" ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
           <div className="border border-border p-4"><p className="eyebrow">Bookings encontrados</p><p className="mt-2 font-display text-3xl">{filtered.length}</p></div>
           <div className="border border-border p-4"><p className="eyebrow">Em aberto</p><p className="mt-2 font-display text-3xl">{pending}</p></div>
           {session.role === "admin" && <div className="border border-border p-4"><p className="eyebrow">Cachê bruto listado</p><p className="mt-2 font-display text-3xl">{brl(totalFee)}</p></div>}
