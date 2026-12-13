@@ -66,7 +66,7 @@ function BookingForm() {
       client: client.trim() || null, brand: brand.trim() || null, work_date: workDate || null,
       arrival_time: arrival || null, work_time: workTime || null, location: location.trim() || null,
       contact: contact.trim() || null, fee: session.role === "admin" ? gross : 0, commission_pct: session.role === "admin" ? rate : 30,
-      payment_method: paymentMethod.trim() || null, payment_due: paymentDue || null,
+      payment_method: session.role === "admin" ? paymentMethod.trim() || null : null, payment_due: session.role === "admin" ? paymentDue || null : null,
       wardrobe: wardrobe.trim() || null, beauty: beauty.trim() || null, production: production.trim() || null,
       transport: transport.trim() || null, food: food.trim() || null, briefing: briefing.trim() || null,
       notes: notes.trim() || null, created_by: session.userId, status: "pre_booking",
