@@ -8,7 +8,7 @@ import {
   type Model,
 } from "@/lib/queries";
 import { BOOKING_STATUS, DOC_KINDS, MEDIA_KINDS, MODEL_STATUS, PARTICIPATION_STATUS } from "@/lib/constants";
-import { calcAge, fmtDate, isMinor, profileCompleteness, brl } from "@/lib/model-utils";
+import { calcAge, fmtDate, isMinor, profileCompleteness } from "@/lib/model-utils";
 import { isCompatible } from "@/lib/compat";
 import { PageHeader, Tag, statusTone, EmptyState } from "@/components/app/ui-bits";
 import { Button } from "@/components/ui/button";
