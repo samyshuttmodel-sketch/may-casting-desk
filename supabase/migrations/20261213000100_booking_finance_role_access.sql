@@ -59,6 +59,8 @@ begin
     if tg_op = 'UPDATE' and (
       new.fee is distinct from old.fee
       or new.commission_pct is distinct from old.commission_pct
+      or new.payment_method is distinct from old.payment_method
+      or new.payment_due is distinct from old.payment_due
     ) then
       raise exception 'Somente o administrador pode alterar valores financeiros do booking.'
         using errcode = '42501';
