@@ -54,9 +54,10 @@ jobs:
           node --input-type=module <<'NODE'
           const base = process.env.SUPABASE_URL.replace(/\/$/, '');
           const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+          // Supabase sb_secret_* keys are API keys, not JWTs.
+          // Send them via apikey only; the gateway supplies the service-role context.
           const headers = {
             apikey: key,
-            Authorization: `Bearer ${key}`,
             'Content-Type': 'application/json',
           };
 
