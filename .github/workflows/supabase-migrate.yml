@@ -152,6 +152,17 @@ jobs:
             if policy_total < 4 then
               raise exception 'Verification failed: expected 4 finance_entries policies, found %.', policy_total;
             end if;
+            if to_regprocedure('public.get_visible_bookings(uuid)') is null then
+              raise exception 'Verification failed: role-scoped booking RPC is missing.';
+            end if;
+            if has_column_privilege('authenticated', 'public.bookings', 'fee', 'SELECT')
+              or has_column_privilege('authenticated', 'public.bookings', 'commission_pct', 'SELECT')
+              or has_column_privilege('authenticated', 'public.bookings', 'model_net', 'SELECT') then
+              raise exception 'Verification failed: authenticated users still have direct SELECT on booking financial columns.';
+            end if;
+            if has_function_privilege('anon', 'public.get_visible_bookings(uuid)', 'EXECUTE') then
+              raise exception 'Verification failed: anonymous users can execute the booking finance RPC.';
+            end if;
           end $$;
 
           select
