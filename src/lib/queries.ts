@@ -95,17 +95,25 @@ export const allParticipantsQuery = () =>
       must(await supabase.from("casting_participants").select("id, casting_id, model_id, status, source, created_at, castings(title, event_date, deadline, status)")) ?? [],
   });
 
+type VisibleBookingRpc = (name: string, args: { _booking_id: string | null }) => Promise<{ data: Booking[] | null; error: { message: string } | null }>;
+
+async function fetchVisibleBookings(bookingId: string | null = null): Promise<Booking[]> {
+  const rpc = supabase.rpc as unknown as VisibleBookingRpc;
+  const result = await rpc("get_visible_bookings", { _booking_id: bookingId });
+  if (result.error) throw new Error(result.error.message);
+  return result.data ?? [];
+}
+
 export const bookingsQuery = () =>
   queryOptions({
     queryKey: ["bookings"],
-    queryFn: async () =>
-      must(await supabase.from("bookings").select("*, models(full_name, artistic_name)").order("work_date", { ascending: true, nullsFirst: false })) ?? [],
+    queryFn: () => fetchVisibleBookings(),
   });
 
 export const bookingQuery = (id: string) =>
   queryOptions({
     queryKey: ["booking", id],
-    queryFn: async () => must(await supabase.from("bookings").select("*, models(full_name, artistic_name, whatsapp)").eq("id", id).maybeSingle()),
+    queryFn: async () => (await fetchVisibleBookings(id))[0] ?? null,
   });
 
 export const notificationsQuery = (userId: string) =>

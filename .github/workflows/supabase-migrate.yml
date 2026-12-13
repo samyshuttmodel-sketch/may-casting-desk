@@ -105,6 +105,12 @@ jobs:
           psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f drizzle/migrations/0005_external_casting_invite_lookup.sql
 
 
+      - name: Apply role-scoped booking finance access
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261213000100_booking_finance_role_access.sql
+
       - name: Verify installed schema, RLS and policies
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
@@ -145,6 +151,17 @@ jobs:
               where schemaname = 'public' and tablename = 'finance_entries';
             if policy_total < 4 then
               raise exception 'Verification failed: expected 4 finance_entries policies, found %.', policy_total;
+            end if;
+            if to_regprocedure('public.get_visible_bookings(uuid)') is null then
+              raise exception 'Verification failed: role-scoped booking RPC is missing.';
+            end if;
+            if has_column_privilege('authenticated', 'public.bookings', 'fee', 'SELECT')
+              or has_column_privilege('authenticated', 'public.bookings', 'commission_pct', 'SELECT')
+              or has_column_privilege('authenticated', 'public.bookings', 'model_net', 'SELECT') then
+              raise exception 'Verification failed: authenticated users still have direct SELECT on booking financial columns.';
+            end if;
+            if has_function_privilege('anon', 'public.get_visible_bookings(uuid)', 'EXECUTE') then
+              raise exception 'Verification failed: anonymous users can execute the booking finance RPC.';
             end if;
           end $$;
 
