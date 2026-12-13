@@ -51,6 +51,8 @@ begin
     if tg_op = 'INSERT' and (
       coalesce(new.fee, 0) <> 0
       or coalesce(new.commission_pct, 30) <> 30
+      or new.payment_method is not null
+      or new.payment_due is not null
     ) then
       raise exception 'Somente o administrador pode definir valores financeiros do booking.'
         using errcode = '42501';
