@@ -177,6 +177,12 @@ jobs:
 
           const booker = await inviteOrReuse(bookerEmail, 'MAY TESTE BOOKER');
           await assertNoPrivilegedOrUnexpectedRoles(booker.id, ['model']);
+          const bookerProfiles = await request(
+            `/rest/v1/models?select=id&user_id=eq.${encodeURIComponent(booker.id)}&limit=1`,
+          );
+          if (bookerProfiles.length) {
+            throw new Error('Refusing to assign Booker role to an account that already has a model profile.');
+          }
           await assignRole(booker.id, 'booker');
           // New signups receive the default model role; keep the Booker account exclusive.
           await request(
@@ -185,7 +191,7 @@ jobs:
           );
 
           const model = await inviteOrReuse(modelEmail, 'MAY TESTE MODELO');
-          await assertNoPrivilegedOrUnexpectedRoles(model.id, []);
+          await assertNoPrivilegedOrUnexpectedRoles(model.id, ['model']);
           await assignRole(model.id, 'model');
           const modelId = await prepareModel(model.id);
           const bookingId = await prepareZeroValueBooking(modelId);
