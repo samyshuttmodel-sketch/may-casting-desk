@@ -121,18 +121,20 @@ function BookingDetail() {
           </section>
         </main>
         <aside className="space-y-5">
-          <section className="border border-border p-4">
+          {session.role === "admin" && <section className="border border-border p-4">
             <h2 className="font-display text-xl">Financeiro</h2>
-            {session.isStaff ? <>
-              <div className="mt-4 space-y-3">
-                <div><p className="eyebrow">Cachê bruto</p><p className="font-display text-2xl">{brl(booking.fee)}</p></div>
-                <div><p className="eyebrow">Comissão da agência · {booking.commission_pct}%</p><p className="text-lg">{brl(booking.agency_amount)}</p></div>
-                <div><p className="eyebrow">Líquido do modelo</p><p className="font-display text-2xl">{brl(booking.model_net)}</p></div>
-              </div>
-            </> : <div className="mt-4"><p className="eyebrow">Seu cachê líquido</p><p className="font-display text-3xl">{brl(booking.model_net)}</p></div>}
+            <div className="mt-4 space-y-3">
+              <div><p className="eyebrow">Cachê bruto</p><p className="font-display text-2xl">{brl(booking.fee)}</p></div>
+              <div><p className="eyebrow">Comissão da agência · {booking.commission_pct}%</p><p className="text-lg">{brl(booking.agency_amount)}</p></div>
+              <div><p className="eyebrow">Líquido do modelo</p><p className="font-display text-2xl">{brl(booking.model_net)}</p></div>
+            </div>
             {row("Forma de pagamento", booking.payment_method)}
             {row("Previsão de pagamento", fmtDate(booking.payment_due))}
-          </section>
+          </section>}
+          {session.role === "model" && <section className="border border-border p-4">
+            <h2 className="font-display text-xl">Seu cachê</h2>
+            <div className="mt-4"><p className="eyebrow">Valor líquido</p><p className="font-display text-3xl">{brl(booking.model_net)}</p></div>
+          </section>}
           {session.isStaff && <section className="space-y-4 border border-border p-4">
             <h2 className="font-display text-xl">Atualizar booking</h2>
             <Field label="Status"><select className={selectClass} value={status} onChange={(e) => setStatus(e.target.value as Booking["status"])}>{Object.entries(BOOKING_STATUS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></Field>
