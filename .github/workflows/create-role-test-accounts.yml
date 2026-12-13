@@ -98,11 +98,26 @@ jobs:
             });
           }
 
+          async function assertNoPrivilegedOrUnexpectedRoles(userId, allowedRoles) {
+            const roles = await request(
+              `/rest/v1/user_roles?select=role&user_id=eq.${encodeURIComponent(userId)}`,
+            );
+            const unexpected = roles.map((row) => row.role).filter((role) => !allowedRoles.includes(role));
+            if (unexpected.length) {
+              throw new Error(`Refusing to reuse test account with unexpected roles: ${unexpected.join(', ')}`);
+            }
+          }
+
           async function prepareModel(userId) {
             const rows = await request(
-              `/rest/v1/models?select=id&user_id=eq.${encodeURIComponent(userId)}&limit=1`,
+              `/rest/v1/models?select=id,is_demo&user_id=eq.${encodeURIComponent(userId)}&limit=1`,
             );
-            if (rows.length) return rows[0].id;
+            if (rows.length) {
+              if (rows[0].is_demo !== true) {
+                throw new Error('Refusing to modify an existing non-demo model profile.');
+              }
+              return rows[0].id;
+            }
 
             const created = await request('/rest/v1/models?select=id', {
               method: 'POST',
@@ -150,22 +165,30 @@ jobs:
             body: JSON.stringify({ _booking_id: null }),
           });
 
+          // The signup trigger promotes the first registered user to admin.
+          // Refuse to create test accounts until the real admin is already configured.
+          const admins = await request('/rest/v1/user_roles?select=user_id&role=eq.admin&limit=1');
+          if (!admins.length) {
+            throw new Error('No admin role exists yet. Configure the real administrator before creating test accounts.');
+          }
+
           const bookerEmail = 'samyshuttmodel+booker@gmail.com';
           const modelEmail = 'samyshuttmodel+modelo@gmail.com';
 
           const booker = await inviteOrReuse(bookerEmail, 'MAY TESTE BOOKER');
+          await assertNoPrivilegedOrUnexpectedRoles(booker.id, ['model']);
           await assignRole(booker.id, 'booker');
+          // New signups receive the default model role; keep the Booker account exclusive.
+          await request(
+            `/rest/v1/user_roles?user_id=eq.${encodeURIComponent(booker.id)}&role=eq.model`,
+            { method: 'DELETE', headers: { Prefer: 'return=minimal' } },
+          );
 
           const model = await inviteOrReuse(modelEmail, 'MAY TESTE MODELO');
+          await assertNoPrivilegedOrUnexpectedRoles(model.id, []);
           await assignRole(model.id, 'model');
           const modelId = await prepareModel(model.id);
           const bookingId = await prepareZeroValueBooking(modelId);
-
-          await request('/rest/v1/models?user_id=eq.' + encodeURIComponent(model.id), {
-            method: 'PATCH',
-            headers: { Prefer: 'return=minimal' },
-            body: JSON.stringify({ is_demo: true }),
-          });
 
           const summary = [
             '## May Company — contas de homologação preparadas',
