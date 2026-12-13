@@ -35,12 +35,12 @@ function BookingsPage() {
     return true;
   }), [rows, query, status, period]);
 
-  const totalFee = filtered.reduce((sum, b) => sum + Number(b.fee || 0), 0);
+  const totalFee = session.role === "admin" ? filtered.reduce((sum, b) => sum + Number(b.fee || 0), 0) : 0;
   const pending = filtered.filter((b) => ["aguardando_confirmacao", "aguardando_pagamento"].includes(b.status)).length;
 
   return (
     <>
-      <PageHeader eyebrow={session.isStaff ? "Operação · Financeiro" : "Sua agenda"} title={session.isStaff ? "Bookings" : "Meus trabalhos"} description={session.isStaff ? "Acompanhe contratações, datas, cachês e pagamentos." : "Consulte seus trabalhos confirmados e as instruções de cada produção."}>
+      <PageHeader eyebrow={session.isStaff ? "Operação · Financeiro" : "Sua agenda"} title={session.isStaff ? "Bookings" : "Meus trabalhos"} description={session.role === "admin" ? "Acompanhe contratações, datas, cachês e pagamentos." : session.isStaff ? "Acompanhe contratações, datas e instruções de produção." : "Consulte seus trabalhos confirmados e as instruções de cada produção."}>
         {session.isStaff && <Button asChild><Link to="/bookings/novo"><Plus className="mr-2 size-4" /> Novo booking</Link></Button>}
       </PageHeader>
 
@@ -48,7 +48,7 @@ function BookingsPage() {
         <div className="mb-7 grid gap-3 sm:grid-cols-3">
           <div className="border border-border p-4"><p className="eyebrow">Bookings encontrados</p><p className="mt-2 font-display text-3xl">{filtered.length}</p></div>
           <div className="border border-border p-4"><p className="eyebrow">Em aberto</p><p className="mt-2 font-display text-3xl">{pending}</p></div>
-          <div className="border border-border p-4"><p className="eyebrow">Cachê bruto listado</p><p className="mt-2 font-display text-3xl">{brl(totalFee)}</p></div>
+          {session.role === "admin" && <div className="border border-border p-4"><p className="eyebrow">Cachê bruto listado</p><p className="mt-2 font-display text-3xl">{brl(totalFee)}</p></div>}
         </div>
       )}
 
@@ -65,7 +65,7 @@ function BookingsPage() {
             return <Link key={b.id} to="/bookings/$id" params={{ id: b.id }} className="grid gap-3 border border-border p-4 transition-colors hover:border-foreground/50 sm:grid-cols-[minmax(0,1fr)_10rem_10rem] sm:items-center">
               <div className="min-w-0"><p className="font-display text-xl">{b.project}</p><p className="mt-1 truncate text-sm text-muted-foreground">{session.isStaff ? name : [b.brand, b.client].filter(Boolean).join(" · ") || "Trabalho da May Company"}</p><p className="mt-1 text-xs text-muted-foreground">{[b.brand, b.client].filter(Boolean).join(" · ")}</p></div>
               <div><p className="eyebrow">Data do trabalho</p><p className="mt-1 text-sm">{fmtDate(b.work_date)}</p>{b.arrival_time && <p className="text-xs text-muted-foreground">Chegada {b.arrival_time}</p>}</div>
-              <div className="flex items-center justify-between gap-2 sm:block sm:text-right"><Tag tone={statusTone(b.status)}>{BOOKING_STATUS[b.status] ?? b.status}</Tag>{session.isStaff ? <p className="mt-2 text-sm font-medium">{brl(b.fee)}</p> : <p className="mt-2 text-sm font-medium">{brl(b.model_net ?? 0)}</p>}</div>
+              <div className="flex items-center justify-between gap-2 sm:block sm:text-right"><Tag tone={statusTone(b.status)}>{BOOKING_STATUS[b.status] ?? b.status}</Tag>{session.role === "admin" ? <p className="mt-2 text-sm font-medium">{brl(b.fee)}</p> : session.role === "model" ? <p className="mt-2 text-sm font-medium">{brl(b.model_net ?? 0)}</p> : null}</div>
             </Link>;
           })}
         </div>
