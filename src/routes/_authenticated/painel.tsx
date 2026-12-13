@@ -65,7 +65,7 @@ function StaffDashboard() {
     ...infoReq.map((p) => ({ key: "if" + p.id, text: <>Modelo pediu informações em <b>{p.castings?.title}</b></>, to: "/castings/$id", params: { id: p.casting_id } })),
     ...(pendingApps.length ? [{ key: "apps", text: <><b>{pendingApps.length}</b> inscrições aguardando avaliação</>, to: "/castings" }] : []),
     ...(pendingDocs.length ? [{ key: "docs", text: <><b>{pendingDocs.length}</b> documentos aguardando revisão</>, to: "/modelos" }] : []),
-    ...toPay.map((b) => ({ key: "py" + b.id, text: <>Pagamento pendente: <b>{b.project}</b> ({brl(b.model_net)})</>, to: "/bookings/$id", params: { id: b.id } })),
+    ...toPay.map((b) => ({ key: "py" + b.id, text: <>Pagamento pendente: <b>{b.project}</b></>, to: "/bookings/$id", params: { id: b.id } })),
   ];
 
   return (
