@@ -160,10 +160,8 @@ jobs:
           await request('/rest/v1/user_roles?select=user_id&limit=0');
           await request('/rest/v1/models?select=id,user_id,is_demo&limit=0');
           await request('/rest/v1/bookings?select=id,model_id&limit=0');
-          await request('/rest/v1/rpc/get_visible_bookings', {
-            method: 'POST',
-            body: JSON.stringify({ _booking_id: null }),
-          });
+          // Account provisioning is independent of the finance visibility migration.
+          // UI permission tests must wait until the finance/security PR is deployed to this preview DB.
 
           // The signup trigger promotes the first registered user to admin.
           // Refuse to create test accounts until the real admin is already configured.
@@ -209,6 +207,7 @@ jobs:
             '',
             'As contas usam convites por e-mail. Abra cada convite e defina uma senha. Nenhuma senha ou chave foi gravada nos logs.',
             'O booking de demonstração tem cachê zero para não inserir dados financeiros artificiais.',
+            'A validação visual das permissões financeiras deve ocorrer após a migração de segurança estar aplicada neste ambiente de pré-visualização.',
           ].join('\n');
           await import('node:fs/promises').then(({ appendFile }) =>
             appendFile(process.env.GITHUB_STEP_SUMMARY, summary + '\n'),
