@@ -65,7 +65,7 @@ function BookingForm() {
       model_id: modelId, casting_id: castingId || null, project: project.trim(),
       client: client.trim() || null, brand: brand.trim() || null, work_date: workDate || null,
       arrival_time: arrival || null, work_time: workTime || null, location: location.trim() || null,
-      contact: contact.trim() || null, fee: gross, commission_pct: rate,
+      contact: contact.trim() || null, fee: session.role === "admin" ? gross : 0, commission_pct: session.role === "admin" ? rate : 30,
       payment_method: paymentMethod.trim() || null, payment_due: paymentDue || null,
       wardrobe: wardrobe.trim() || null, beauty: beauty.trim() || null, production: production.trim() || null,
       transport: transport.trim() || null, food: food.trim() || null, briefing: briefing.trim() || null,
@@ -106,7 +106,7 @@ function BookingForm() {
             <Field label="Alimentação"><Input value={food} onChange={(e) => setFood(e.target.value)} maxLength={240} /></Field>
           </div>
         </section>
-        <section className="space-y-4">
+        {session.role === "admin" && (\n          <section className="space-y-4">
           <h2 className="font-display text-2xl">Cachê e comissão</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Cachê bruto (R$)"><Input type="number" min="0" step="0.01" value={fee} onChange={(e) => setFee(e.target.value)} required /></Field>
@@ -119,7 +119,7 @@ function BookingForm() {
             <div><p className="eyebrow">Agência · {Number(pct) || 0}%</p><p className="mt-1 font-display text-2xl">{brl(amounts.agency)}</p></div>
             <div><p className="eyebrow">Líquido do modelo</p><p className="mt-1 font-display text-2xl">{brl(amounts.net)}</p></div>
           </div>
-        </section>
+        </section>\n        )}
         <section className="space-y-4">
           <h2 className="font-display text-2xl">Produção e instruções</h2>
           <div className="grid gap-4 sm:grid-cols-2">
