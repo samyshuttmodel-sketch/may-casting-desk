@@ -105,6 +105,12 @@ jobs:
           psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f drizzle/migrations/0005_external_casting_invite_lookup.sql
 
 
+      - name: Apply role-scoped booking finance access
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261213000100_booking_finance_role_access.sql
+
       - name: Verify installed schema, RLS and policies
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
